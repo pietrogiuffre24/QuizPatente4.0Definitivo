@@ -148,6 +148,6 @@
   }, 800);
 })();
 </script>
- <style>div:has(>img[src*="img/base/figura_"]){position:relative!important;height:34vh!important;min-height:200px!important;max-height:340px!important;overflow:hidden!important}div:has(>img[src*="img/base/figura_"])::after{content:"";position:absolute;top:0;left:0;right:0;height:32%;background:#fff;z-index:5}img[src*="img/base/figura_"]{width:88%!important;max-width:340px!important;height:100%!important;max-height:none!important;object-fit:contain!important;margin:0 auto!important;display:block!important}</style>
+ <style>div:has(>img[src*="img/base/figura_"]){position:relative!important;height:34vh!important;min-height:200px!important;max-height:340px!important;overflow:hidden!important}div:has(>img[src*="img/base/figura_"])::after{content:"";position:absolute;top:0;left:0;right:0;height:40%;background:#fff;z-index:5}img[src*="img/base/figura_"]{width:88%!important;max-width:340px!important;height:100%!important;max-height:none!important;object-fit:contain!important;margin:0 auto!important;display:block!important}</style>
 <script>setInterval(()=>{const t=document.body.innerText;const m=t.match(/\(\s*FIG\.?\s*(\d+)\s*\)/i);const img=document.querySelector('img[src*="img/base/figura_"]');if(m&&!img){const box=document.querySelector('main div div');if(box&&!box.querySelector('.fauto')){const i=document.createElement('img');i.className='fauto';i.src='img/base/figura_'+m[1]+'.png';box.prepend(i);}}},300);</script>
 </body></html>
