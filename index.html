@@ -99,7 +99,7 @@
   var memDB = null;
   try {
     var xhr = new XMLHttpRequest();
-    xhr.open('GET', 'database_quiz.json?v=5', false);
+    xhr.open('GET', 'database_quiz.json?v=6', false);
     xhr.send(null);
     if (xhr.status === 200 && xhr.responseText && xhr.responseText.length > 1000) {
       memDB = xhr.responseText;
@@ -148,4 +148,5 @@
   }, 800);
 })();
 </script>
+  <style>img[src*="img/base/figura_"]{clip-path:inset(26% 0 0 0);margin-top:-24%}</style>
 </body></html>
