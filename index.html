@@ -151,4 +151,70 @@
  <style>div:has(>img[src*="img/base/figura_"]){position:relative!important;height:34vh!important;min-height:310px!important;max-height:340px!important;overflow:hidden!important}div:has(>img[src*="img/base/figura_"])::after{content:"";position:absolute;top:0;left:0;right:0;height:50%;background:#fff;z-index:5}img[src*="img/base/figura_"]{width:88%!important;max-width:340px!important;height:100%!important;max-height:none!important;object-fit:contain!important;margin:0 auto!important;display:block!important}</style>
 <script>setInterval(()=>{document.querySelectorAll('input[type="text"],input:not([type])').forEach(el=>{if(el.dataset.ok)return;el.dataset.ok=1;const k='qp_nome_'+(el.placeholder||el.id||'user');const v=localStorage.getItem(k);if(v&&!el.value){el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));}el.addEventListener('input',()=>localStorage.setItem(k,el.value));});},500);</script>
   <script>setInterval(()=>{const t=document.body.innerText;const m=t.match(/\(\s*FIG\.?\s*(\d+)\s*\)/i);const img=document.querySelector('img[src*="img/base/figura_"]');if(m&&!img){const box=document.querySelector('main div div');if(box&&!box.querySelector('.fauto')){const i=document.createElement('img');i.className='fauto';i.src='img/base/figura_'+m[1]+'.png';box.prepend(i);}}},300);</script>
+<script>
+(function() {
+  // 1. Forza solo lingua Italiana
+  try {
+    localStorage.setItem('qp_lang', 'it');
+    localStorage.setItem('lang', 'it');
+    document.documentElement.lang = 'it';
+  } catch (e) {}
+
+  // 2. Forza sempre la voce italiana nella sintesi vocale
+  if ('speechSynthesis' in window) {
+    const origSpeak = window.speechSynthesis.speak.bind(window.speechSynthesis);
+    window.speechSynthesis.speak = function(utterance) {
+      if (utterance) {
+        utterance.lang = 'it-IT';
+        const voices = window.speechSynthesis.getVoices();
+        const itVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('it'));
+        if (itVoice) utterance.voice = itVoice;
+      }
+      return origSpeak(utterance);
+    };
+  }
+
+  // 3. Nasconde tutte le bandiere/lingue e il pulsante Admin (lasciando audio e ?)
+  function cleanTopBar() {
+    document.querySelectorAll('button, a, div, span').forEach(el => {
+      const txt = (el.innerText || '').trim();
+      const title = (el.getAttribute('title') || el.getAttribute('aria-label') || '').toLowerCase();
+
+      // Nasconde pulsante Admin
+      if (el.children.length <= 2 && txt === 'Admin') {
+        (el.closest('button, a') || el).style.setProperty('display', 'none', 'important');
+      }
+
+      // Nasconde pulsanti bandiere / lingue
+      if (
+        title.includes('english') || title.includes('français') || title.includes('deutsch') ||
+        title.includes('español') || title.includes('italiano') || title.includes('lingua') ||
+        title.includes('language') || title.includes('traduc') ||
+        ['IT', 'EN', 'FR', 'DE', 'ES', 'GB', 'UK'].includes(txt)
+      ) {
+        (el.closest('button, a') || el).style.setProperty('display', 'none', 'important');
+      }
+
+      // Nasconde i 5 bottoncini delle bandierine in alto a destra (hanno SVG rettangolare bandiera)
+      if (el.tagName === 'BUTTON' && el.querySelector('svg')) {
+        const rect = el.getBoundingClientRect();
+        const svg = el.querySelector('svg');
+        const vb = (svg.getAttribute('viewBox') || '');
+        if (rect.top < 100 && rect.width > 0 && rect.width < 65 && (vb.includes('640') || vb.includes('512') || vb.includes('3 2') || vb.includes('4 3') || el.closest('[class*="lang"], [class*="flag"]'))) {
+          el.style.setProperty('display', 'none', 'important');
+        }
+      }
+    });
+  }
+
+  setInterval(cleanTopBar, 200);
+  cleanTopBar();
+
+  // 4. Salvataggio automatico garantito
+  window.addEventListener('beforeunload', () => {
+    const raw = localStorage.getItem('qp40_v4');
+    if (raw) localStorage.setItem('qp40_v4_backup', raw);
+  });
+})();
+</script>
 </body></html>
