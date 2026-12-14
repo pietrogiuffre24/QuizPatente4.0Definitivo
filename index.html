@@ -151,7 +151,11 @@
  <style>div:has(>img[src*="img/base/figura_"]){position:relative!important;height:34vh!important;min-height:310px!important;max-height:340px!important;overflow:hidden!important}div:has(>img[src*="img/base/figura_"])::after{content:"";position:absolute;top:0;left:0;right:0;height:50%;background:#fff;z-index:5}img[src*="img/base/figura_"]{width:88%!important;max-width:340px!important;height:100%!important;max-height:none!important;object-fit:contain!important;margin:0 auto!important;display:block!important}</style>
 <script>setInterval(()=>{document.querySelectorAll('input[type="text"],input:not([type])').forEach(el=>{if(el.dataset.ok)return;el.dataset.ok=1;const k='qp_nome_'+(el.placeholder||el.id||'user');const v=localStorage.getItem(k);if(v&&!el.value){el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));}el.addEventListener('input',()=>localStorage.setItem(k,el.value));});},500);</script>
   <script>setInterval(()=>{const t=document.body.innerText;const m=t.match(/\(\s*FIG\.?\s*(\d+)\s*\)/i);const img=document.querySelector('img[src*="img/base/figura_"]');if(m&&!img){const box=document.querySelector('main div div');if(box&&!box.querySelector('.fauto')){const i=document.createElement('img');i.className='fauto';i.src='img/base/figura_'+m[1]+'.png';box.prepend(i);}}},300);</script>
-<script>
+<style>
+  button[aria-label^="flag-"], [aria-label^="flag-"], button[title="Italiano"], button[title="English"], button[title="Deutsch"], button[title="Français"], button[title="Español"] {
+    display: none !important;
+  }
+</style>
 <script>
 (function() {
   const BASE_DB = "https://firebasedatabase.app";
@@ -162,7 +166,6 @@
     localStorage.setItem(DEVICE_KEY, deviceId);
   }
 
-  // 1. Forza solo lingua Italiana e voce vocale italiana
   try {
     localStorage.setItem('qp_lang', 'it');
     localStorage.setItem('lang', 'it');
@@ -182,36 +185,16 @@
     };
   }
 
-  // 2. Nasconde bandiere e pulsante Admin (lasciando audio e ?)
-  function cleanTopBar() {
-    document.querySelectorAll('button, a, div, span').forEach(el => {
-      const txt = (el.innerText || '').trim();
-      const title = (el.getAttribute('title') || el.getAttribute('aria-label') || '').toLowerCase();
-      if (el.children.length <= 2 && txt === 'Admin') {
-        (el.closest('button, a') || el).style.setProperty('display', 'none', 'important');
-      }
-      if (
-        title.includes('english') || title.includes('français') || title.includes('deutsch') ||
-        title.includes('español') || title.includes('italiano') || title.includes('lingua') ||
-        title.includes('language') || title.includes('traduc') ||
-        ['IT', 'EN', 'FR', 'DE', 'ES', 'GB', 'UK'].includes(txt)
-      ) {
-        (el.closest('button, a') || el).style.setProperty('display', 'none', 'important');
-      }
-      if (el.tagName === 'BUTTON' && el.querySelector('svg')) {
-        const rect = el.getBoundingClientRect();
-        const svg = el.querySelector('svg');
-        const vb = (svg.getAttribute('viewBox') || '');
-        if (rect.top < 100 && rect.width > 0 && rect.width < 65 && (vb.includes('640') || vb.includes('512') || vb.includes('3 2') || vb.includes('4 3') || el.closest('[class*="lang"], [class*="flag"]'))) {
-          el.style.setProperty('display', 'none', 'important');
-        }
+  function hideAdminBtn() {
+    document.querySelectorAll('button, a').forEach(el => {
+      if ((el.innerText || '').trim() === 'Admin') {
+        el.style.setProperty('display', 'none', 'important');
       }
     });
   }
-  setInterval(cleanTopBar, 200);
-  cleanTopBar();
+  setInterval(hideAdminBtn, 250);
+  hideAdminBtn();
 
-  // 3. Sincronizzazione blindata Firebase + Blocco singolo dispositivo + Controllo Admin
   let lastHash = "";
   let isSyncing = false;
 
