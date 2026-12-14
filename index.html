@@ -151,287 +151,66 @@
  <style>div:has(>img[src*="img/base/figura_"]){position:relative!important;height:34vh!important;min-height:310px!important;max-height:340px!important;overflow:hidden!important}div:has(>img[src*="img/base/figura_"])::after{content:"";position:absolute;top:0;left:0;right:0;height:50%;background:#fff;z-index:5}img[src*="img/base/figura_"]{width:88%!important;max-width:340px!important;height:100%!important;max-height:none!important;object-fit:contain!important;margin:0 auto!important;display:block!important}</style>
 <script>setInterval(()=>{document.querySelectorAll('input[type="text"],input:not([type])').forEach(el=>{if(el.dataset.ok)return;el.dataset.ok=1;const k='qp_nome_'+(el.placeholder||el.id||'user');const v=localStorage.getItem(k);if(v&&!el.value){el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));}el.addEventListener('input',()=>localStorage.setItem(k,el.value));});},500);</script>
   <script>setInterval(()=>{const t=document.body.innerText;const m=t.match(/\(\s*FIG\.?\s*(\d+)\s*\)/i);const img=document.querySelector('img[src*="img/base/figura_"]');if(m&&!img){const box=document.querySelector('main div div');if(box&&!box.querySelector('.fauto')){const i=document.createElement('img');i.className='fauto';i.src='img/base/figura_'+m[1]+'.png';box.prepend(i);}}},300);</script>
-<style>
-  button[aria-label^="flag-"], [aria-label^="flag-"], button[title="Italiano"], button[title="English"], button[title="Deutsch"], button[title="Français"], button[title="Español"] {
-    display: none !important;
-  }
-</style>
+<style>button[aria-label^="flag-"],[aria-label^="flag-"],button[title="Italiano"],button[title="English"],button[title="Deutsch"],button[title="Français"],button[title="Español"]{display:none!important}</style>
 <script>
-(function() {
-  const BASE_DB = "https://" + "quizpatente4-default-rtdb.europe-west1." + "firebasedatabase.app/qp40";
-  const DEVICE_KEY = "qp40_device_id";
-  let deviceId = localStorage.getItem(DEVICE_KEY);
-  if (!deviceId) {
-    deviceId = "dev_" + Math.random().toString(36).slice(2) + Date.now().toString(36);
-    localStorage.setItem(DEVICE_KEY, deviceId);
-  }
-
-  try {
-    localStorage.setItem('qp_lang', 'it');
-    localStorage.setItem('lang', 'it');
-    document.documentElement.lang = 'it';
-  } catch (e) {}
-
-  if ('speechSynthesis' in window) {
-    const origSpeak = window.speechSynthesis.speak.bind(window.speechSynthesis);
-    window.speechSynthesis.speak = function(utterance) {
-      if (utterance) {
-        utterance.lang = 'it-IT';
-        const voices = window.speechSynthesis.getVoices();
-        const itVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('it'));
-        if (itVoice) utterance.voice = itVoice;
-      }
-      return origSpeak(utterance);
-    };
-  }
-
-  // Admin apribile SOLO tramite #/admin o Ctrl+Shift+A (nessun doppio clic sul telefono)
-  let adminAutoOpened = false;
-  function openAdminNow() {
-    const startBtn = [...document.querySelectorAll('button')].find(el => (el.innerText || '').trim().toUpperCase() === 'INIZIA');
-    if (startBtn) startBtn.click();
-    setTimeout(() => {
-      const btn = [...document.querySelectorAll('button, a')].find(el => (el.innerText || '').trim() === 'Admin');
-      if (btn) btn.click();
-    }, 200);
-  }
-  function hideAdminBtn() {
-    document.querySelectorAll('button, a').forEach(el => {
-      if ((el.innerText || '').trim() === 'Admin') {
-        el.style.setProperty('display', 'none', 'important');
-        if (!adminAutoOpened && location.hash.toLowerCase().includes('admin')) {
-          adminAutoOpened = true;
-          openAdminNow();
-        }
-      }
-    });
-  }
-  document.addEventListener('keydown', function(e) {
-    if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'a') {
-      e.preventDefault();
-      openAdminNow();
+(function(){
+const DB="https://"+"quizpatente4-default-rtdb.europe-west1."+"firebasedatabase.app/qp40";
+let dev=localStorage.getItem("qp40_dev")||("d_"+Math.random().toString(36).slice(2));
+localStorage.setItem("qp40_dev",dev);
+try{localStorage.setItem("qp_lang","it");localStorage.setItem("lang","it")}catch(e){}
+if("speechSynthesis"in window){const s=speechSynthesis.speak.bind(speechSynthesis);speechSynthesis.speak=function(u){if(u){u.lang="it-IT";const v=speechSynthesis.getVoices().find(x=>x.lang&&x.lang.startsWith("it"));if(v)u.voice=v}return s(u)}}
+let opened=false;
+function openAdm(){const b=[...document.querySelectorAll("button")].find(x=>(x.innerText||"").trim().toUpperCase()==="INIZIA");if(b)b.click();setTimeout(()=>{const a=[...document.querySelectorAll("button,a")].find(x=>(x.innerText||"").trim()==="Admin");if(a)a.click()},200)}
+setInterval(()=>{document.querySelectorAll("button,a").forEach(el=>{if((el.innerText||"").trim()==="Admin"){el.style.setProperty("display","none","important");if(!opened&&location.hash.toLowerCase().includes("admin")){opened=true;openAdm()}}})},250);
+document.addEventListener("keydown",e=>{if(e.ctrlKey&&e.shiftKey&&e.key.toLowerCase()==="a"){e.preventDefault();openAdm()}});
+const getD=()=>{try{return JSON.parse(localStorage.getItem("qp40_v4")||"{}")}catch(e){return{}}};
+const setD=o=>{try{localStorage.setItem("qp40_v4",JSON.stringify(o))}catch(e){}};
+function askLogin(){
+  if(location.hash.toLowerCase().includes("admin")||document.getElementById("qp-box"))return;
+  const d=getD();if(d.currentUser&&d.users&&d.users[d.currentUser])return;
+  const w=document.createElement("div");w.id="qp-box";
+  w.style.cssText="position:fixed;inset:0;background:rgba(15,23,42,.88);z-index:999999;display:flex;align-items:center;justify-content:center;padding:20px;font-family:sans-serif";
+  w.innerHTML='<div style="background:#fff;border-radius:16px;padding:26px 22px;max-width:350px;width:100%;text-align:center"><h2 style="margin:0 0 8px;color:#0f172a;font-size:20px">ACCESSO ALLIEVO</h2><p style="margin:0 0 16px;color:#64748b;font-size:13px">Inserisci il nome utente creato dall\'autoscuola</p><input id="qp-in" type="text" placeholder="Nome utente" style="width:100%;box-sizing:border-box;padding:12px;border:2px solid #cbd5e1;border-radius:10px;font-size:16px;margin-bottom:10px"><div id="qp-er" style="color:#dc2626;font-size:13px;min-height:18px;margin-bottom:10px"></div><button id="qp-go" style="width:100%;padding:13px;background:#0284c7;color:#fff;border:none;border-radius:10px;font-size:16px;font-weight:700">ENTRA</button></div>';
+  document.body.appendChild(w);
+  document.getElementById("qp-go").onclick=async()=>{
+    const er=document.getElementById("qp-er"),u=(document.getElementById("qp-in").value||"").trim().toLowerCase();
+    if(!u){er.textContent="Scrivi il tuo nome utente";return}
+    er.textContent="Verifica...";
+    try{
+      const r=await fetch(DB+"/users/"+encodeURIComponent(u)+".json"),c=await r.json();
+      if(!c||c.deleted){er.textContent="Utente non trovato o disabilitato";return}
+      if(c.boundDevice&&c.boundDevice!==dev){er.textContent="Account già bloccato su un altro telefono";return}
+      c.boundDevice=dev;
+      await fetch(DB+"/users/"+encodeURIComponent(u)+".json",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(c)});
+      const s=getD();s.users=s.users||{};s.users[u]=c;s.currentUser=u;s.rememberMe=true;setD(s);
+      w.remove();location.reload();
+    }catch(e){er.textContent="Errore di rete"}
+  };
+}
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(b&&(b.innerText||"").trim().toUpperCase()==="INIZIA")setTimeout(askLogin,150)},true);
+setTimeout(()=>{const d=getD();if(!location.hash.toLowerCase().includes("admin")&&(!d.currentUser||!d.users||!d.users[d.currentUser])){if(![...document.querySelectorAll("button")].find(x=>(x.innerText||"").trim().toUpperCase()==="INIZIA"))askLogin()}},400);
+let lh="",busy=false;
+async function sync(){
+  if(busy)return;busy=true;
+  try{
+    const d=getD(),adm=location.hash.toLowerCase().includes("admin")||(document.body.innerText||"").includes("PANNELLO ADMIN");
+    if(adm){
+      const vr=await fetch(DB+"/admin_vault_26.json"),v=(await vr.json())||{},m=Object.assign({},v.users||{},d.users||{});
+      for(const id of Object.keys(m)){try{const ur=await fetch(DB+"/users/"+encodeURIComponent(id)+".json"),uc=await ur.json();if(uc&&typeof uc==="object")m[id]=Object.assign({},m[id],uc)}catch(e){}}
+      const h=JSON.stringify(m);
+      if(h!==lh){lh=h;d.users=m;setD(d);await fetch(DB+"/admin_vault_26.json",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({users:m,adminUser:d.adminUser||"admin26",adminPass:d.adminPass||"quizpatente.26"})});if(typeof render==="function")try{render()}catch(e){}}
+    }else if(d.currentUser){
+      const id=d.currentUser,url=DB+"/users/"+encodeURIComponent(id)+".json",ur=await fetch(url),uc=await ur.json();
+      if(uc&&uc.deleted){delete(d.users||{})[id];d.currentUser=null;setD(d);location.reload();return}
+      if(uc&&uc.boundDevice&&uc.boundDevice!==dev){alert("Account bloccato su un altro telefono");d.currentUser=null;setD(d);location.reload();return}
+      const m=Object.assign({},uc||{},(d.users&&d.users[id])||{},{boundDevice:dev,deleted:false}),h=JSON.stringify(m);
+      if(h!==lh){lh=h;d.users=d.users||{};d.users[id]=m;setD(d);await fetch(url,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(m)});if(typeof render==="function")try{render()}catch(e){}}
     }
-  });
-  setInterval(hideAdminBtn, 250);
-  hideAdminBtn();
-
-  // Mostra subito il login allievo se non è già loggato sul dispositivo
-  function getLocalData() {
-    try { return JSON.parse(localStorage.getItem('qp40_v4') || '{}'); } catch (e) { return {}; }
-  }
-  function setLocalData(obj) {
-    try { localStorage.setItem('qp40_v4', JSON.stringify(obj)); } catch (e) {}
-  }
-
-  function showStudentLoginOverlay() {
-    if (location.hash.toLowerCase().includes('admin') || document.getElementById('qp-student-login')) return;
-    const local = getLocalData();
-    if (local.currentUser && local.users && local.users[local.currentUser]) return;
-
-    const overlay = document.createElement('div');
-    overlay.id = 'qp-student-login';
-    overlay.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.85);z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;font-family:sans-serif;';
-    overlay.innerHTML = `
-      <div style="background:#fff;border-radius:16px;padding:28px 24px;max-width:360px;width:100%;box-shadow:0 20px 40px rgba(0,0,0,0.3);text-align:center;">
-        <h2 style="margin:0 0 6px;color:#0f172a;font-size:20px;font-weight:800;">ACCESSO ALLIEVO</h2>
-        <p style="margin:0 0 18px;color:#64748b;font-size:13px;">Inserisci il nome utente creato dall'autoscuola</p>
-        <input id="qp-login-user" type="text" placeholder="Nome utente" style="width:100%;box-sizing:border-box;padding:12px 14px;border:2px solid #cbd5e1;border-radius:10px;font-size:16px;margin-bottom:12px;outline:none;">
-        <div id="qp-login-err" style="color:#dc2626;font-size:13px;min-height:18px;margin-bottom:10px;font-weight:600;"></div>
-        <button id="qp-login-btn" style="width:100%;padding:13px;background:#0284c7;color:#fff;border:none;border-radius:10px;font-size:16px;font-weight:700;cursor:pointer;">ENTRA</button>
-      </div>
-    `;
-    document.body.appendChild(overlay);
-
-    document.getElementById('qp-login-btn').onclick = async function() {
-      const errEl = document.getElementById('qp-login-err');
-      const uVal = (document.getElementById('qp-login-user').value || '').trim().toLowerCase();
-      if (!uVal) { errEl.textContent = "Inserisci il tuo nome utente"; return; }
-      errEl.style.color = '#0284c7';
-      errEl.textContent = "Verifica in corso...";
-      try {
-        const res = await fetch(BASE_DB + "/users/" + encodeURIComponent(uVal) + ".json");
-        const uCloud = await res.json();
-        if (!uCloud || uCloud.deleted) {
-          errEl.style.color = '#dc2626';
-          errEl.textContent = "Utente non trovato o disabilitato.";
-          return;
-        }
-        if (uCloud.boundDevice && uCloud.boundDevice !== deviceId) {
-          errEl.style.color = '#dc2626';
-          errEl.textContent = "Account già bloccato su un altro telefono.";
-          return;
-        }
-        uCloud.boundDevice = deviceId;
-        await fetch(BASE_DB + "/users/" + encodeURIComponent(uVal) + ".json", {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(uCloud)
-        });
-        const st = getLocalData();
-        st.users = st.users || {};
-        st.users[uVal] = uCloud;
-        st.currentUser = uVal;
-        st.rememberMe = true;
-        setLocalData(st);
-        overlay.remove();
-        location.reload();
-      } catch (e) {
-        errEl.style.color = '#dc2626';
-        errEl.textContent = "Errore di connessione. Riprova.";
-      }
-    };
-  }
-
-  document.addEventListener('click', function(e) {
-    const btn = e.target.closest('button');
-    if (btn && (btn.innerText || '').trim().toUpperCase() === 'INIZIA') {
-      setTimeout(showStudentLoginOverlay, 150);
-    }
-  }, true);
-
-  setTimeout(() => {
-    const local = getLocalData();
-    if (!location.hash.toLowerCase().includes('admin') && (!local.currentUser || !local.users || !local.users[local.currentUser])) {
-      const startBtn = [...document.querySelectorAll('button')].find(el => (el.innerText || '').trim().toUpperCase() === 'INIZIA');
-      if (!startBtn) showStudentLoginOverlay();
-    }
-  }, 400);
-
-  let lastHash = "";
-  let isSyncing = false;
-
-  async function syncCloud(forceRender) {
-    if (isSyncing) return;
-    isSyncing = true;
-    try {
-      const local = getLocalData();
-      const isAdmin = location.hash.toLowerCase().includes('admin') || (document.body.innerText || '').includes('PANNELLO ADMIN');
-
-      if (isAdmin) {
-        const vaultRes = await fetch(BASE_DB + "/admin_vault_26.json");
-        const vault = (await vaultRes.json()) || {};
-        const vaultUsers = vault.users || {};
-        const merged = Object.assign({}, vaultUsers, local.users || {});
-
-        for (const uid of Object.keys(merged)) {
-          try {
-            const uRes = await fetch(BASE_DB + "/users/" + encodeURIComponent(uid) + ".json");
-            const uCloud = await uRes.json();
-            if (uCloud && typeof uCloud === 'object') {
-              merged[uid] = Object.assign({}, merged[uid], uCloud);
-            }
-          } catch (e) {}
-        }
-
-        const nextHash = JSON.stringify(merged);
-        if (nextHash !== lastHash) {
-          lastHash = nextHash;
-          local.users = merged;
-          setLocalData(local);
-          await fetch(BASE_DB + "/admin_vault_26.json", {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ users: merged, adminUser: local.adminUser || 'admin26', adminPass: local.adminPass || 'quizpatente.26' })
-          });
-          if (forceRender && typeof render === 'function') { try { render(); } catch (e) {} }
-        }
-      } else if (local.currentUser) {
-        const uid = local.currentUser;
-        const uUrl = BASE_DB + "/users/" + encodeURIComponent(uid) + ".json";
-        const uRes = await fetch(uUrl);
-        const uCloud = await uRes.json();
-
-        if (uCloud && uCloud.deleted === true) {
-          delete (local.users || {})[uid];
-          local.currentUser = null;
-          setLocalData(local);
-          location.reload();
-          return;
-        }
-
-        if (uCloud && uCloud.boundDevice && uCloud.boundDevice !== deviceId) {
-          alert("Questo account è già associato a un altro telefono. Chiedi all'autoscuola di resettarlo.");
-          local.currentUser = null;
-          setLocalData(local);
-          location.reload();
-          return;
-        }
-
-        const localUser = (local.users && local.users[uid]) || {};
-        const mergedUser = Object.assign({}, uCloud || {}, localUser, { boundDevice: deviceId, deleted: false });
-        const nextHash = JSON.stringify(mergedUser);
-
-        if (nextHash !== lastHash) {
-          lastHash = nextHash;
-          local.users = local.users || {};
-          local.users[uid] = mergedUser;
-          setLocalData(local);
-          await fetch(uUrl, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(mergedUser)
-          });
-          if (forceRender && typeof render === 'function') { try { render(); } catch (e) {} }
-        }
-      }
-    } catch (e) {
-      console.warn('Sync cloud:', e);
-    } finally {
-      isSyncing = false;
-    }
-  }
-
-  async function pushImmediate() {
-    const local = getLocalData();
-    const isAdmin = location.hash.toLowerCase().includes('admin') || (document.body.innerText || '').includes('PANNELLO ADMIN');
-    if (isAdmin && local.users) {
-      try {
-        const vaultRes = await fetch(BASE_DB + "/admin_vault_26.json");
-        const vault = (await vaultRes.json()) || {};
-        const oldUsers = vault.users || {};
-  for (const oldUid of Object.keys(oldUsers)) {
-if (!local.users[oldUid]) {
-await fetch(BASE_DB + "/users/" + encodeURIComponent(oldUid) + ".json", {
-method: 'PUT',
-headers: { 'Content-Type': 'application/json' },
-body: JSON.stringify({ deleted: true })
-});
+  }catch(e){}finally{busy=false}
 }
-}
-for (const uid of Object.keys(local.users)) {
-await fetch(BASE_DB + "/users/" + encodeURIComponent(uid) + ".json", {
-method: 'PUT',
-headers: { 'Content-Type': 'application/json' },
-body: JSON.stringify(local.users[uid])
-});
-}
-await fetch(BASE_DB + "/admin_vault_26.json", {
-method: 'PUT',
-headers: { 'Content-Type': 'application/json' },
-body: JSON.stringify({ users: local.users, adminUser: local.adminUser || 'admin26', adminPass: local.adminPass || 'quizpatente.26' })
-});
-} catch (e) {}
-} else if (local.currentUser && local.users && local.users[local.currentUser]) {
-const uid = local.currentUser;
-const myUser = Object.assign({}, local.users[uid], { boundDevice: deviceId, deleted: false });
-try {
-await fetch(BASE_DB + "/users/" + encodeURIComponent(uid) + ".json", {
-method: 'PUT',
-headers: { 'Content-Type': 'application/json' },
-body: JSON.stringify(myUser)
-});
-} catch (e) {}
-}
-}
-const origSetItem = localStorage.setItem.bind(localStorage);
-localStorage.setItem = function(key, val) {
-origSetItem(key, val);
-if (key === 'qp40_v4') {
-clearTimeout(window._qpSyncTimer);
-window._qpSyncTimer = setTimeout(pushImmediate, 500);
-}
-};
-syncCloud(true);
-setInterval(() => syncCloud(true), 7000);
+const os=localStorage.setItem.bind(localStorage);
+localStorage.setItem=function(k,v){os(k,v);if(k==="qp40_v4"){clearTimeout(window._t);window._t=setTimeout(sync,500)}};
+sync();setInterval(sync,7000);
 })();
+</script>
 </body></html>
