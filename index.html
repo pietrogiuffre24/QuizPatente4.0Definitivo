@@ -172,6 +172,7 @@ document.addEventListener("keydown",e=>{if(e.altKey&&e.key.toLowerCase()==="a"){
 const getD=()=>{try{return JSON.parse(localStorage.getItem("qp40_v4")||"{}")}catch(e){return{}}};
 const setD=o=>{try{localStorage.setItem("qp40_v4",JSON.stringify(o))}catch(e){}};
 function fillWelcome(name){
+  if(location.hash.includes("welcome")) location.hash = "#/home";
   const inp=document.querySelector('input[type="text"]');
   if(inp && !document.getElementById("qp-in")){
     const setter=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,"value").set;
