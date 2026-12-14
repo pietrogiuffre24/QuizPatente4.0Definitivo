@@ -173,17 +173,17 @@ const getD=()=>{try{return JSON.parse(localStorage.getItem("qp40_v4")||"{}")}cat
 const setD=o=>{try{localStorage.setItem("qp40_v4",JSON.stringify(o))}catch(e){}};
 function getActiveUid(d){
   const qName=(localStorage.getItem("qp_name_user")||"").trim();
-  if(d.currentUser)return d.currentUser;
-  if(qName&&d.users){const k=Object.keys(d.users).find(x=>x.toLowerCase()===qName.toLowerCase());if(k)return k;}
+  if(d.currentUser&&d.users&&d.users[d.currentUser])return d.currentUser;
+  if(d.users){const wanted=(qName||d.currentUser||"").toLowerCase();const k=Object.keys(d.users).find(x=>x.toLowerCase()===wanted||String((d.users[x]||{}).name||"").toLowerCase()===wanted);if(k)return k;}
   return qName||null;
 }
 function askLogin(){
   if(location.hash.toLowerCase().includes("admin")||(document.body.innerText||"").includes("PANNELLO ADMIN")||document.getElementById("qp-box"))return;
   const d=getD(),uid=getActiveUid(d);
   if(uid&&d.users&&d.users[uid]){
-    try{localStorage.setItem("qp_name_user",uid)}catch(e){}
-    try{localStorage.setItem("qp_name_IL TUO NOME",uid)}catch(e){}
-    const qpT=setInterval(()=>{const tx=document.body.innerText||"";if(!tx.includes("BENVENUTO")||!tx.includes("IL TUO NOME")||document.getElementById("qp-in"))return;const inp=document.querySelector('input[type="text"]');const b=[...document.querySelectorAll("button")].find(x=>(x.innerText||"").trim().toUpperCase()==="CONFERMA");if(!inp||!b)return;if(inp.value!==uid){Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(inp,uid);inp.dispatchEvent(new Event("input",{bubbles:true}));inp.dispatchEvent(new KeyboardEvent("keyup",{bubbles:true,key:"a"}));return;}if(!b.disabled){clearInterval(qpT);b.click();}},300);
+    const qpName=(d.users[uid]&&d.users[uid].name)||uid;try{localStorage.setItem("qp_name_user",qpName)}catch(e){}
+    try{localStorage.setItem("qp_name_IL TUO NOME",qpName)}catch(e){}
+    const qpT=setInterval(()=>{const tx=document.body.innerText||"";if(!tx.includes("BENVENUTO")||!tx.includes("IL TUO NOME")||document.getElementById("qp-in"))return;const inp=document.querySelector('input[type="text"]');const b=[...document.querySelectorAll("button")].find(x=>(x.innerText||"").trim().toUpperCase()==="CONFERMA");if(!inp||!b)return;if(inp.value!==qpName){Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(inp,qpName);inp.dispatchEvent(new Event("input",{bubbles:true}));inp.dispatchEvent(new KeyboardEvent("keyup",{bubbles:true,key:"a"}));return;}if(!b.disabled){clearInterval(qpT);b.click();}},300);
     return;
   }
   const w=document.createElement("div");w.id="qp-box";
