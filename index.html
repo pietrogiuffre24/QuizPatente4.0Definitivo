@@ -162,21 +162,33 @@ if("speechSynthesis"in window){const s=speechSynthesis.speak.bind(speechSynthesi
 let opened=false;
 function openAdm(){
   const bx=document.getElementById("qp-box");if(bx)bx.remove();
-  const b=[...document.querySelectorAll("button")].find(x=>(x.innerText||"").trim().toUpperCase()==="INIZIA");if(b)b.click();
-  setTimeout(()=>{const a=[...document.querySelectorAll("button,a")].find(x=>(x.innerText||"").trim()==="Admin");if(a)a.click()},200);
+  const a=[...document.querySelectorAll("button,a")].find(x=>(x.innerText||"").trim()==="Admin");if(a)a.click();
 }
 setInterval(()=>{
   document.querySelectorAll("button,a").forEach(el=>{if((el.innerText||"").trim()==="Admin"){el.style.setProperty("display","none","important");if(!opened&&location.hash.toLowerCase().includes("admin")){opened=true;openAdm()}}});
   if((document.body.innerText||"").includes("PANNELLO ADMIN")){const bx=document.getElementById("qp-box");if(bx)bx.remove();}
 },250);
-document.addEventListener("keydown",e=>{if(e.ctrlKey&&e.shiftKey&&e.key.toLowerCase()==="a"){e.preventDefault();openAdm()}});
+document.addEventListener("keydown",e=>{if(e.altKey&&e.key.toLowerCase()==="a"){e.preventDefault();openAdm()}});
 const getD=()=>{try{return JSON.parse(localStorage.getItem("qp40_v4")||"{}")}catch(e){return{}}};
 const setD=o=>{try{localStorage.setItem("qp40_v4",JSON.stringify(o))}catch(e){}};
+function fillWelcome(name){
+  const inp=document.querySelector('input[type="text"]');
+  if(inp && !document.getElementById("qp-in")){
+    const setter=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,"value").set;
+    setter.call(inp,name);
+    inp.dispatchEvent(new Event("input",{bubbles:true}));
+    setTimeout(()=>{
+      const btn=[...document.querySelectorAll("button")].find(x=>(x.innerText||"").trim().toUpperCase()==="CONFERMA");
+      if(btn&&!btn.disabled)btn.click();
+    },100);
+  }
+}
 function askLogin(){
   if(location.hash.toLowerCase().includes("admin")||(document.body.innerText||"").includes("PANNELLO ADMIN")||document.getElementById("qp-box"))return;
-  const d=getD();if(d.currentUser&&d.users&&d.users[d.currentUser])return;
+  const d=getD();
+  if(d.currentUser&&d.users&&d.users[d.currentUser]){fillWelcome(d.currentUser);return}
   const w=document.createElement("div");w.id="qp-box";
-  w.style.cssText="position:fixed;inset:0;background:rgba(15,23,42,.88);z-index:999999;display:flex;align-items:center;justify-content:center;padding:20px;font-family:sans-serif";
+  w.style.cssText="position:fixed;inset:0;background:rgba(15,23,42,.92);z-index:999999;display:flex;align-items:center;justify-content:center;padding:20px;font-family:sans-serif";
   w.innerHTML='<div style="background:#fff;border-radius:16px;padding:26px 22px;max-width:350px;width:100%;text-align:center"><h2 style="margin:0 0 8px;color:#0f172a;font-size:20px">ACCESSO ALLIEVO</h2><p style="margin:0 0 16px;color:#64748b;font-size:13px">Inserisci il nome utente creato dall\'autoscuola</p><input id="qp-in" type="text" placeholder="Nome utente" style="width:100%;box-sizing:border-box;padding:12px;border:2px solid #cbd5e1;border-radius:10px;font-size:16px;margin-bottom:10px"><div id="qp-er" style="color:#dc2626;font-size:13px;min-height:18px;margin-bottom:10px"></div><button id="qp-go" style="width:100%;padding:13px;background:#0284c7;color:#fff;border:none;border-radius:10px;font-size:16px;font-weight:700">ENTRA</button></div>';
   document.body.appendChild(w);
   document.getElementById("qp-go").onclick=async()=>{
@@ -190,12 +202,14 @@ function askLogin(){
       c.boundDevice=dev;
       await fetch(DB+"/users/"+encodeURIComponent(u)+".json",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(c)});
       const s=getD();s.users=s.users||{};s.users[u]=c;s.currentUser=u;s.rememberMe=true;setD(s);
-      w.remove();location.reload();
+      w.remove();
+      fillWelcome(u);
+      setTimeout(()=>location.reload(),300);
     }catch(e){er.textContent="Errore di rete"}
   };
 }
-document.addEventListener("click",e=>{const b=e.target.closest("button");if(b&&(b.innerText||"").trim().toUpperCase()==="INIZIA")setTimeout(askLogin,150)},true);
-setTimeout(()=>{const d=getD();if(!location.hash.toLowerCase().includes("admin")&&(!d.currentUser||!d.users||!d.users[d.currentUser])){if(![...document.querySelectorAll("button")].find(x=>(x.innerText||"").trim().toUpperCase()==="INIZIA"))askLogin()}},400);
+setTimeout(askLogin,200);
+setInterval(()=>{const d=getD();if(d.currentUser&&location.hash.includes("welcome"))fillWelcome(d.currentUser)},500);
 let lh="",busy=false;
 async function sync(){
   if(busy)return;busy=true;
