@@ -231,13 +231,11 @@
       const isAdmin = location.hash.includes('admin');
 
       if (isAdmin) {
-        // L'Admin legge dal vault protetto e sincronizza l'elenco utenti
         const vaultRes = await fetch(BASE_DB + "/admin_vault_26.json");
         const vault = (await vaultRes.json()) || {};
         const vaultUsers = vault.users || {};
         const merged = Object.assign({}, vaultUsers, local.users || {});
 
-        // Aggiorna ogni singolo utente con i progressi più recenti dal suo nodo personale
         for (const uid of Object.keys(merged)) {
           try {
             const uRes = await fetch(BASE_DB + "/users/" + encodeURIComponent(uid) + ".json");
@@ -261,13 +259,11 @@
           if (forceRender && typeof render === 'function') { try { render(); } catch (e) {} }
         }
       } else if (local.currentUser) {
-        // L'allievo accede solo al proprio nodo personale
         const uid = local.currentUser;
         const uUrl = BASE_DB + "/users/" + encodeURIComponent(uid) + ".json";
         const uRes = await fetch(uUrl);
         const uCloud = await uRes.json();
 
-        // Se l'Admin ha eliminato questo allievo, lo disconnette subito
         if (uCloud && uCloud.deleted === true) {
           delete (local.users || {})[uid];
           local.currentUser = null;
@@ -276,7 +272,6 @@
           return;
         }
 
-        // Controllo blocco singolo dispositivo
         if (uCloud && uCloud.boundDevice && uCloud.boundDevice !== deviceId) {
           alert("Questo account è già associato a un altro telefono. Chiedi all'autoscuola di resettarlo.");
           local.currentUser = null;
@@ -318,7 +313,6 @@
         const vault = (await vaultRes.json()) || {};
         const oldUsers = vault.users || {};
 
-        // Se l'Admin ha eliminato un utente, lo marca come deleted nel nodo personale così il telefono si scollega
         for (const oldUid of Object.keys(oldUsers)) {
           if (!local.users[oldUid]) {
             await fetch(BASE_DB + "/users/" + encodeURIComponent(oldUid) + ".json", {
@@ -329,7 +323,6 @@
           }
         }
 
-        // Aggiorna i nodi dei singoli utenti (es. reset dispositivo o nuovo utente)
         for (const uid of Object.keys(local.users)) {
           await fetch(BASE_DB + "/users/" + encodeURIComponent(uid) + ".json", {
             method: 'PUT',
@@ -357,7 +350,6 @@
     }
   }
 
-  // Permette il login sul telefono anche se l'allievo è stato creato dall'Admin su un altro PC
   document.addEventListener('submit', async function(e) {
     const form = e.target;
     const inputs = form.querySelectorAll('input');
@@ -396,7 +388,6 @@
   syncCloud(true);
   setInterval(() => syncCloud(true), 7000);
 })();
-</script>
 </script>
   
 </body></html>
