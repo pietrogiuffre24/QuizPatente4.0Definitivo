@@ -183,7 +183,7 @@ function askLogin(){
   if(uid&&d.users&&d.users[uid]){
     try{localStorage.setItem("qp_name_user",uid)}catch(e){}
     try{localStorage.setItem("qp_name_IL TUO NOME",uid)}catch(e){}
-    setInterval(()=>{const inp=document.querySelector('input[type="text"]');if(inp&&!document.getElementById("qp-in")){Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(inp,uid);inp.dispatchEvent(new Event("input",{bubbles:true}));inp.dispatchEvent(new KeyboardEvent("keyup",{bubbles:true,key:"a"}));const b=[...document.querySelectorAll("button")].find(x=>(x.innerText||"").trim().toUpperCase()==="CONFERMA");if(b&&!b.disabled)b.click();}},300);
+    setInterval(()=>{const inp=document.querySelector('input[type="text"]');if(inp&&!document.getElementById("qp-in")){Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(inp,uid);inp.dispatchEvent(new Event("input",{bubbles:true}));inp.dispatchEvent(new KeyboardEvent("keyup",{bubbles:true,key:"a"}));const b=[...document.querySelectorAll("button")].find(x=>(x.innerText||"").trim().toUpperCase()==="CONFERMA");if(b){b.disabled=false;b.removeAttribute("disabled");b.click();}}},300);
     return;
   }
   const w=document.createElement("div");w.id="qp-box";
