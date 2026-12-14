@@ -185,22 +185,30 @@
     };
   }
 
-  let adminAutoOpened = false;
+ let adminAutoOpened = false;
+  function openAdminNow() {
+    location.hash = '#/admin';
+    const startBtn = [...document.querySelectorAll('button')].find(el => (el.innerText || '').trim().toUpperCase() === 'INIZIA');
+    if (startBtn) startBtn.click();
+    setTimeout(() => {
+      const btn = [...document.querySelectorAll('button, a')].find(el => (el.innerText || '').trim() === 'Admin');
+      if (btn) btn.click();
+    }, 150);
+  }
   function hideAdminBtn() {
     document.querySelectorAll('button, a').forEach(el => {
       if ((el.innerText || '').trim() === 'Admin') {
         el.style.setProperty('display', 'none', 'important');
         if (!adminAutoOpened && location.hash.toLowerCase().includes('admin')) {
           adminAutoOpened = true;
-          setTimeout(() => el.click(), 100);
+          openAdminNow();
         }
       }
     });
   }
   document.addEventListener('dblclick', function(e) {
-    if (e.clientY < 110 && e.clientX < 320) {
-      const btn = [...document.querySelectorAll('button, a')].find(el => (el.innerText || '').trim() === 'Admin');
-      if (btn) btn.click();
+    if (e.clientY < 160 && e.clientX < 400) {
+      openAdminNow();
     }
   });
   setInterval(hideAdminBtn, 250);
