@@ -185,13 +185,24 @@
     };
   }
 
+  let adminAutoOpened = false;
   function hideAdminBtn() {
     document.querySelectorAll('button, a').forEach(el => {
       if ((el.innerText || '').trim() === 'Admin') {
         el.style.setProperty('display', 'none', 'important');
+        if (!adminAutoOpened && location.hash.toLowerCase().includes('admin')) {
+          adminAutoOpened = true;
+          setTimeout(() => el.click(), 100);
+        }
       }
     });
   }
+  document.addEventListener('dblclick', function(e) {
+    if (e.clientY < 110 && e.clientX < 320) {
+      const btn = [...document.querySelectorAll('button, a')].find(el => (el.innerText || '').trim() === 'Admin');
+      if (btn) btn.click();
+    }
+  });
   setInterval(hideAdminBtn, 250);
   hideAdminBtn();
 
