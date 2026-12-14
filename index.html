@@ -161,7 +161,7 @@ try{localStorage.setItem("qp_lang","it");localStorage.setItem("lang","it")}catch
 if("speechSynthesis"in window){const s=speechSynthesis.speak.bind(speechSynthesis);speechSynthesis.speak=function(u){if(u){u.lang="it-IT";const v=speechSynthesis.getVoices().find(x=>x.lang&&x.lang.startsWith("it"));if(v)u.voice=v}return s(u)}}
 let opened=false;
 function openAdm(){
-  const bx=document.getElementById("qp-box");if(bx)bx.remove();
+  const a0=[...document.querySelectorAll("button,a")].find(x=>(x.innerText||"").trim()==="Admin");if(!a0)return;const bx=document.getElementById("qp-box");if(bx)bx.remove();
   const a=[...document.querySelectorAll("button,a")].find(x=>(x.innerText||"").trim()==="Admin");if(a)a.click();
 }
 setInterval(()=>{
@@ -183,31 +183,31 @@ function askLogin(){
   if(uid&&d.users&&d.users[uid]){
     try{localStorage.setItem("qp_name_user",uid)}catch(e){}
     try{localStorage.setItem("qp_name_IL TUO NOME",uid)}catch(e){}
-    setInterval(()=>{const inp=document.querySelector('input[type="text"]');if(inp&&!document.getElementById("qp-in")){Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(inp,uid);inp.dispatchEvent(new Event("input",{bubbles:true}));inp.dispatchEvent(new KeyboardEvent("keyup",{bubbles:true,key:"a"}));const b=[...document.querySelectorAll("button")].find(x=>(x.innerText||"").trim().toUpperCase()==="CONFERMA");if(b){b.disabled=false;b.removeAttribute("disabled");b.click();}}},300);
+    const qpT=setInterval(()=>{const tx=document.body.innerText||"";if(!tx.includes("BENVENUTO")||!tx.includes("IL TUO NOME")||document.getElementById("qp-in"))return;const inp=document.querySelector('input[type="text"]');const b=[...document.querySelectorAll("button")].find(x=>(x.innerText||"").trim().toUpperCase()==="CONFERMA");if(!inp||!b)return;if(inp.value!==uid){Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(inp,uid);inp.dispatchEvent(new Event("input",{bubbles:true}));inp.dispatchEvent(new KeyboardEvent("keyup",{bubbles:true,key:"a"}));return;}if(!b.disabled){clearInterval(qpT);b.click();}},300);
     return;
   }
   const w=document.createElement("div");w.id="qp-box";
   w.style.cssText="position:fixed;inset:0;background:rgba(15,23,42,.92);z-index:999999;display:flex;align-items:center;justify-content:center;padding:20px;font-family:sans-serif";
-  w.innerHTML='<div style="background:#fff;border-radius:16px;padding:26px 22px;max-width:350px;width:100%;text-align:center"><h2 style="margin:0 0 8px;color:#0f172a;font-size:20px">ACCESSO ALLIEVO</h2><p style="margin:0 0 16px;color:#64748b;font-size:13px">Inserisci il nome utente creato dall\'autoscuola</p><input id="qp-in" type="text" placeholder="Nome utente" style="width:100%;box-sizing:border-box;padding:12px;border:2px solid #cbd5e1;border-radius:10px;font-size:16px;margin-bottom:10px"><div id="qp-er" style="color:#dc2626;font-size:13px;min-height:18px;margin-bottom:10px"></div><button id="qp-go" style="width:100%;padding:13px;background:#0284c7;color:#fff;border:none;border-radius:10px;font-size:16px;font-weight:700">ENTRA</button></div>';
+  w.innerHTML='<div style="background:#fff;border-radius:16px;padding:26px 22px;max-width:350px;width:100%;text-align:center"><h2 style="margin:0 0 8px;color:#0f172a;font-size:20px">ACCESSO ALLIEVO</h2><p style="margin:0 0 16px;color:#64748b;font-size:13px">Inserisci il nome utente creato dall\'autoscuola</p><label for="qp-in" style="display:block;font-size:13px;font-weight:700;color:#0f172a;margin-bottom:6px;text-align:left">Nome utente</label><input id="qp-in" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" type="text" placeholder="Nome utente" aria-describedby="qp-er" style="width:100%;box-sizing:border-box;padding:12px;border:2px solid #cbd5e1;border-radius:10px;font-size:16px;margin-bottom:10px"><div id="qp-er" role="alert" aria-live="polite" style="color:#dc2626;font-size:13px;min-height:18px;margin-bottom:10px"></div><button id="qp-go" style="width:100%;padding:13px;background:#0284c7;color:#fff;border:none;border-radius:10px;font-size:16px;font-weight:700">ENTRA</button></div>';
   document.body.appendChild(w);
-  document.getElementById("qp-go").onclick=async()=>{
+  const qpGo=document.getElementById("qp-go"),qpIn=document.getElementById("qp-in");qpIn.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();qpGo.click();}});qpGo.onclick=async()=>{if(qpGo.disabled)return;qpGo.disabled=true;
     const er=document.getElementById("qp-er"),raw=(document.getElementById("qp-in").value||"").trim(),u=raw.toLowerCase();
-    if(!u){er.textContent="Scrivi il tuo nome utente";return}
+    if(!u){er.textContent="Scrivi il tuo nome utente";qpGo.disabled=false;return}
     er.textContent="Verifica...";
     try{
       let r=await fetch(DB+"/users/"+encodeURIComponent(u)+".json"),c=await r.json(),key=u;
       if(!c&&raw!==u){r=await fetch(DB+"/users/"+encodeURIComponent(raw)+".json");c=await r.json();if(c)key=raw;}
-      if(!c||c.deleted){er.textContent="Utente non trovato o disabilitato";return}
-      if(c.boundDevice&&c.boundDevice!==dev){er.textContent="Account già bloccato su un altro telefono";return}
+      if(!c||c.deleted){er.textContent="Utente non trovato o disabilitato";qpGo.disabled=false;return}
+      if(c.boundDevice&&c.boundDevice!==dev){er.textContent="Account già bloccato su un altro telefono";qpGo.disabled=false;return}
       c.boundDevice=dev;
       await fetch(DB+"/users/"+encodeURIComponent(key)+".json",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(c)});
       const s=getD();s.users=s.users||{};s.users[key]=c;s.currentUser=key;s.rememberMe=true;setD(s);
       localStorage.setItem("qp_name_user",key);
       w.remove();location.reload();
-    }catch(e){er.textContent="Errore di rete"}
+    }catch(e){er.textContent="Errore di rete";qpGo.disabled=false;}
   };
 }
-setTimeout(askLogin,200);
+askLogin();
 let lh="",busy=false;
 async function sync(){
   if(busy)return;busy=true;
@@ -224,7 +224,7 @@ async function sync(){
         const url=DB+"/users/"+encodeURIComponent(id)+".json",ur=await fetch(url),uc=await ur.json();
         if(uc&&uc.deleted){delete d.users[id];d.currentUser=null;localStorage.removeItem("qp_name_user");setD(d);location.reload();return}
         if(uc&&uc.boundDevice&&uc.boundDevice!==dev){alert("Account bloccato su un altro telefono");d.currentUser=null;localStorage.removeItem("qp_name_user");setD(d);location.reload();return}
-        const m=Object.assign({},uc||{},d.users[id],{boundDevice:dev,deleted:false}),h=JSON.stringify(m);
+        if(!uc)return;const m=Object.assign({},uc,d.users[id],{boundDevice:dev,deleted:false}),h=JSON.stringify(m);
         if(h!==lh){lh=h;d.users[id]=m;d.currentUser=id;setD(d);await fetch(url,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(m)});}
       }
     }
