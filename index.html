@@ -160,13 +160,20 @@ localStorage.setItem("qp40_dev",dev);
 try{localStorage.setItem("qp_lang","it");localStorage.setItem("lang","it")}catch(e){}
 if("speechSynthesis"in window){const s=speechSynthesis.speak.bind(speechSynthesis);speechSynthesis.speak=function(u){if(u){u.lang="it-IT";const v=speechSynthesis.getVoices().find(x=>x.lang&&x.lang.startsWith("it"));if(v)u.voice=v}return s(u)}}
 let opened=false;
-function openAdm(){const b=[...document.querySelectorAll("button")].find(x=>(x.innerText||"").trim().toUpperCase()==="INIZIA");if(b)b.click();setTimeout(()=>{const a=[...document.querySelectorAll("button,a")].find(x=>(x.innerText||"").trim()==="Admin");if(a)a.click()},200)}
-setInterval(()=>{document.querySelectorAll("button,a").forEach(el=>{if((el.innerText||"").trim()==="Admin"){el.style.setProperty("display","none","important");if(!opened&&location.hash.toLowerCase().includes("admin")){opened=true;openAdm()}}})},250);
+function openAdm(){
+  const bx=document.getElementById("qp-box");if(bx)bx.remove();
+  const b=[...document.querySelectorAll("button")].find(x=>(x.innerText||"").trim().toUpperCase()==="INIZIA");if(b)b.click();
+  setTimeout(()=>{const a=[...document.querySelectorAll("button,a")].find(x=>(x.innerText||"").trim()==="Admin");if(a)a.click()},200);
+}
+setInterval(()=>{
+  document.querySelectorAll("button,a").forEach(el=>{if((el.innerText||"").trim()==="Admin"){el.style.setProperty("display","none","important");if(!opened&&location.hash.toLowerCase().includes("admin")){opened=true;openAdm()}}});
+  if((document.body.innerText||"").includes("PANNELLO ADMIN")){const bx=document.getElementById("qp-box");if(bx)bx.remove();}
+},250);
 document.addEventListener("keydown",e=>{if(e.ctrlKey&&e.shiftKey&&e.key.toLowerCase()==="a"){e.preventDefault();openAdm()}});
 const getD=()=>{try{return JSON.parse(localStorage.getItem("qp40_v4")||"{}")}catch(e){return{}}};
 const setD=o=>{try{localStorage.setItem("qp40_v4",JSON.stringify(o))}catch(e){}};
 function askLogin(){
-  if(location.hash.toLowerCase().includes("admin")||document.getElementById("qp-box"))return;
+  if(location.hash.toLowerCase().includes("admin")||(document.body.innerText||"").includes("PANNELLO ADMIN")||document.getElementById("qp-box"))return;
   const d=getD();if(d.currentUser&&d.users&&d.users[d.currentUser])return;
   const w=document.createElement("div");w.id="qp-box";
   w.style.cssText="position:fixed;inset:0;background:rgba(15,23,42,.88);z-index:999999;display:flex;align-items:center;justify-content:center;padding:20px;font-family:sans-serif";
