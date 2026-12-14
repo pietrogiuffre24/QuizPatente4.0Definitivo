@@ -171,46 +171,38 @@ setInterval(()=>{
 document.addEventListener("keydown",e=>{if(e.altKey&&e.key.toLowerCase()==="a"){e.preventDefault();openAdm()}});
 const getD=()=>{try{return JSON.parse(localStorage.getItem("qp40_v4")||"{}")}catch(e){return{}}};
 const setD=o=>{try{localStorage.setItem("qp40_v4",JSON.stringify(o))}catch(e){}};
-function fillWelcome(name){
-  
-  const inp=document.querySelector('input[type="text"]');
-  if(inp && !document.getElementById("qp-in")){
-    const setter=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,"value").set;
-    setter.call(inp,name);
-    inp.dispatchEvent(new Event("input",{bubbles:true}));
-    setTimeout(()=>{
-      const btn=[...document.querySelectorAll("button")].find(x=>(x.innerText||"").trim().toUpperCase()==="CONFERMA");
-      if(btn&&!btn.disabled)btn.click();
-    },100);
-  }
+function getActiveUid(d){
+  const qName=(localStorage.getItem("qp_name_user")||"").trim();
+  if(d.currentUser)return d.currentUser;
+  if(qName&&d.users){const k=Object.keys(d.users).find(x=>x.toLowerCase()===qName.toLowerCase());if(k)return k;}
+  return qName||null;
 }
 function askLogin(){
   if(location.hash.toLowerCase().includes("admin")||(document.body.innerText||"").includes("PANNELLO ADMIN")||document.getElementById("qp-box"))return;
-  const d=getD();
-  if(d.currentUser&&d.users&&d.users[d.currentUser]){fillWelcome(d.currentUser);return}
+  const d=getD(),uid=getActiveUid(d);
+  if(uid&&d.users&&d.users[uid]){try{localStorage.setItem("qp_name_user",uid)}catch(e){}return;}
   const w=document.createElement("div");w.id="qp-box";
   w.style.cssText="position:fixed;inset:0;background:rgba(15,23,42,.92);z-index:999999;display:flex;align-items:center;justify-content:center;padding:20px;font-family:sans-serif";
   w.innerHTML='<div style="background:#fff;border-radius:16px;padding:26px 22px;max-width:350px;width:100%;text-align:center"><h2 style="margin:0 0 8px;color:#0f172a;font-size:20px">ACCESSO ALLIEVO</h2><p style="margin:0 0 16px;color:#64748b;font-size:13px">Inserisci il nome utente creato dall\'autoscuola</p><input id="qp-in" type="text" placeholder="Nome utente" style="width:100%;box-sizing:border-box;padding:12px;border:2px solid #cbd5e1;border-radius:10px;font-size:16px;margin-bottom:10px"><div id="qp-er" style="color:#dc2626;font-size:13px;min-height:18px;margin-bottom:10px"></div><button id="qp-go" style="width:100%;padding:13px;background:#0284c7;color:#fff;border:none;border-radius:10px;font-size:16px;font-weight:700">ENTRA</button></div>';
   document.body.appendChild(w);
   document.getElementById("qp-go").onclick=async()=>{
-    const er=document.getElementById("qp-er"),u=(document.getElementById("qp-in").value||"").trim().toLowerCase();
+    const er=document.getElementById("qp-er"),raw=(document.getElementById("qp-in").value||"").trim(),u=raw.toLowerCase();
     if(!u){er.textContent="Scrivi il tuo nome utente";return}
     er.textContent="Verifica...";
     try{
-      const r=await fetch(DB+"/users/"+encodeURIComponent(u)+".json"),c=await r.json();
+      let r=await fetch(DB+"/users/"+encodeURIComponent(u)+".json"),c=await r.json(),key=u;
+      if(!c&&raw!==u){r=await fetch(DB+"/users/"+encodeURIComponent(raw)+".json");c=await r.json();if(c)key=raw;}
       if(!c||c.deleted){er.textContent="Utente non trovato o disabilitato";return}
       if(c.boundDevice&&c.boundDevice!==dev){er.textContent="Account già bloccato su un altro telefono";return}
       c.boundDevice=dev;
-      await fetch(DB+"/users/"+encodeURIComponent(u)+".json",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(c)});
-      const s=getD();s.users=s.users||{};s.users[u]=c;s.currentUser=u;s.rememberMe=true;setD(s);
-      w.remove();
-      fillWelcome(u);
-      setTimeout(()=>location.reload(),300);
+      await fetch(DB+"/users/"+encodeURIComponent(key)+".json",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(c)});
+      const s=getD();s.users=s.users||{};s.users[key]=c;s.currentUser=key;s.rememberMe=true;setD(s);
+      localStorage.setItem("qp_name_user",key);
+      w.remove();location.reload();
     }catch(e){er.textContent="Errore di rete"}
   };
 }
 setTimeout(askLogin,200);
-setInterval(()=>{const d=getD();if(d.currentUser&&location.hash.includes("welcome"))fillWelcome(d.currentUser)},500);
 let lh="",busy=false;
 async function sync(){
   if(busy)return;busy=true;
@@ -221,18 +213,21 @@ async function sync(){
       for(const id of Object.keys(m)){try{const ur=await fetch(DB+"/users/"+encodeURIComponent(id)+".json"),uc=await ur.json();if(uc&&typeof uc==="object")m[id]=Object.assign({},m[id],uc)}catch(e){}}
       const h=JSON.stringify(m);
       if(h!==lh){lh=h;d.users=m;setD(d);await fetch(DB+"/admin_vault_26.json",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({users:m,adminUser:d.adminUser||"admin26",adminPass:d.adminPass||"quizpatente.26"})});if(typeof render==="function")try{render()}catch(e){}}
-    }else if(d.currentUser){
-      const id=d.currentUser,url=DB+"/users/"+encodeURIComponent(id)+".json",ur=await fetch(url),uc=await ur.json();
-      if(uc&&uc.deleted){delete(d.users||{})[id];d.currentUser=null;setD(d);location.reload();return}
-      if(uc&&uc.boundDevice&&uc.boundDevice!==dev){alert("Account bloccato su un altro telefono");d.currentUser=null;setD(d);location.reload();return}
-      const m=Object.assign({},uc||{},(d.users&&d.users[id])||{},{boundDevice:dev,deleted:false}),h=JSON.stringify(m);
-      if(h!==lh){lh=h;d.users=d.users||{};d.users[id]=m;setD(d);await fetch(url,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(m)});if(typeof render==="function")try{render()}catch(e){}}
+    }else{
+      const id=getActiveUid(d);
+      if(id&&d.users&&d.users[id]){
+        const url=DB+"/users/"+encodeURIComponent(id)+".json",ur=await fetch(url),uc=await ur.json();
+        if(uc&&uc.deleted){delete d.users[id];d.currentUser=null;localStorage.removeItem("qp_name_user");setD(d);location.reload();return}
+        if(uc&&uc.boundDevice&&uc.boundDevice!==dev){alert("Account bloccato su un altro telefono");d.currentUser=null;localStorage.removeItem("qp_name_user");setD(d);location.reload();return}
+        const m=Object.assign({},uc||{},d.users[id],{boundDevice:dev,deleted:false}),h=JSON.stringify(m);
+        if(h!==lh){lh=h;d.users[id]=m;d.currentUser=id;setD(d);await fetch(url,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(m)});}
+      }
     }
   }catch(e){}finally{busy=false}
 }
 const os=localStorage.setItem.bind(localStorage);
-localStorage.setItem=function(k,v){os(k,v);if(k==="qp40_v4"){clearTimeout(window._t);window._t=setTimeout(sync,500)}};
-sync();setInterval(sync,7000);
+localStorage.setItem=function(k,v){os(k,v);if(k==="qp40_v4"||k==="qp_name_user"){clearTimeout(window._t);window._t=setTimeout(sync,400)}};
+sync();setInterval(sync,5000);
 })();
 </script>
 </body></html>
