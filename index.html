@@ -236,4 +236,97 @@ sync();setInterval(sync,5000);
 })();
 </script>
 
-<style> main div.qp-old{position:relative} main div.qp-old::after{content:"";position:absolute;top:0;left:0;right:0;height:46%;background:#fff;z-index:5;pointer-events:none} main div:has(>img[src*="img/"],>img.fauto)>img{cursor:zoom-in} #qpZoom{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:1000000;display:flex;align-items:center;justify-content:center;cursor:zoom-out} .qpZoomWrap{position:relative;display:inline-block;max-width:min(92vw,560px);max-height:82vh} .qpZoomWrap img{display:block;width:auto;height:auto;max-width:min(92vw,560px);max-height:82vh;object-fit:contain;background:#fff} .qpZoomWrap.qp-old::after{content:"";position:absolute;top:0;left:0;right:0;height:46%;background:#fff;z-index:5;pointer-events:none} </style> <script> (function(){ function isOld(img){var s=img.currentSrc||img.src||'';return s.indexOf('/img/base/figura_')!==-1&&s.indexOf('.png')!==-1&&(img.naturalHeight===500||img.naturalHeight===501);} function mark(){document.querySelectorAll('main div>img').forEach(function(img){if(img.parentElement)img.parentElement.classList.toggle('qp-old',isOld(img));});} mark();setInterval(mark,300); var ov=null; function close(){if(ov){ov.remove();ov=null;}} document.addEventListener('click',function(e){ if(ov){e.preventDefault();e.stopPropagation();close();return;} var t=e.target;if(!t||t.tagName!=='IMG'||!t.closest||!t.closest('main'))return; var box=t.parentElement; var uniform=box&&box.tagName==='DIV'&&box.querySelector(':scope>img')===t&&((t.src||'').indexOf('img/')!==-1||t.classList.contains('fauto')||/FIG/i.test(t.alt||'')||box.querySelector('.qp-figcap')); var nativeFig=/FIG/i.test(t.alt||''); if(!uniform&&!nativeFig)return; if(!uniform&&t.closest('header,nav,button,a'))return; e.preventDefault();e.stopPropagation(); ov=document.createElement('div');ov.id='qpZoom'; var wrap=document.createElement('div');wrap.className='qpZoomWrap'+(isOld(t)?' qp-old':''); var big=document.createElement('img');big.src=t.currentSrc||t.src;big.alt=t.alt||''; wrap.appendChild(big);ov.appendChild(wrap);document.body.appendChild(ov); },true); document.addEventListener('keydown',function(e){if(e.key==='Escape'&&ov){e.preventDefault();e.stopPropagation();close();}},true); })(); </script> <style>/* Immagini quiz responsive */main div:has(>img[src*="img/"],>img.fauto),.quiz-img-wrap{width:min(94vw,440px,100%)!important;height:min(42vh,340px)!important;min-height:220px!important;max-height:min(42vh,340px)!important;margin:0 auto!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;overflow:hidden!important}main div:has(>img[src*="img/"],>img.fauto)>img,.quiz-img-wrap img{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;flex:1 1 auto!important;min-height:0!important}.qp-figcap{flex:0 0 24px!important}body>div[style*="z-index: 99999;"]>img,#qpZoom .qpZoomWrap,#qpZoom img{max-width:min(96vw,640px)!important;max-height:86vh!important;object-fit:contain!important}@media (max-width:600px){main div:has(>img[src*="img/"],>img.fauto),.quiz-img-wrap{width:min(94vw,100%)!important;height:min(38vh,300px)!important;min-height:200px!important;max-height:min(38vh,300px)!important}}</style></body></html>
+<style> main div.qp-old{position:relative} main div.qp-old::after{content:"";position:absolute;top:0;left:0;right:0;height:46%;background:#fff;z-index:5;pointer-events:none} main div:has(>img[src*="img/"],>img.fauto)>img{cursor:zoom-in} #qpZoom{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:1000000;display:flex;align-items:center;justify-content:center;cursor:zoom-out} .qpZoomWrap{position:relative;display:inline-block;max-width:min(92vw,560px);max-height:82vh} .qpZoomWrap img{display:block;width:auto;height:auto;max-width:min(92vw,560px);max-height:82vh;object-fit:contain;background:#fff} .qpZoomWrap.qp-old::after{content:"";position:absolute;top:0;left:0;right:0;height:46%;background:#fff;z-index:5;pointer-events:none} </style> <script> (function(){ function isOld(img){var s=img.currentSrc||img.src||'';return s.indexOf('/img/base/figura_')!==-1&&s.indexOf('.png')!==-1&&(img.naturalHeight===500||img.naturalHeight===501);} function mark(){document.querySelectorAll('main div>img').forEach(function(img){if(img.parentElement)img.parentElement.classList.toggle('qp-old',isOld(img));});} mark();setInterval(mark,300); var ov=null; function close(){if(ov){ov.remove();ov=null;}} document.addEventListener('click',function(e){ if(ov){e.preventDefault();e.stopPropagation();close();return;} var t=e.target;if(!t||t.tagName!=='IMG'||!t.closest||!t.closest('main'))return; var box=t.parentElement; var uniform=box&&box.tagName==='DIV'&&box.querySelector(':scope>img')===t&&((t.src||'').indexOf('img/')!==-1||t.classList.contains('fauto')||/FIG/i.test(t.alt||'')||box.querySelector('.qp-figcap')); var nativeFig=/FIG/i.test(t.alt||''); if(!uniform&&!nativeFig)return; if(!uniform&&t.closest('header,nav,button,a'))return; e.preventDefault();e.stopPropagation(); ov=document.createElement('div');ov.id='qpZoom'; var wrap=document.createElement('div');wrap.className='qpZoomWrap'+(isOld(t)?' qp-old':''); var big=document.createElement('img');big.src=t.currentSrc||t.src;big.alt=t.alt||''; wrap.appendChild(big);ov.appendChild(wrap);document.body.appendChild(ov); },true); document.addEventListener('keydown',function(e){if(e.key==='Escape'&&ov){e.preventDefault();e.stopPropagation();close();}},true); })(); </script> <style>/* Immagini quiz responsive */main div:has(>img[src*="img/"],>img.fauto),.quiz-img-wrap{width:min(94vw,440px,100%)!important;height:min(42vh,340px)!important;min-height:220px!important;max-height:min(42vh,340px)!important;margin:0 auto!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;overflow:hidden!important}main div:has(>img[src*="img/"],>img.fauto)>img,.quiz-img-wrap img{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;flex:1 1 auto!important;min-height:0!important}.qp-figcap{flex:0 0 24px!important}body>div[style*="z-index: 99999;"]>img,#qpZoom .qpZoomWrap,#qpZoom img{max-width:min(96vw,640px)!important;max-height:86vh!important;object-fit:contain!important}@media (max-width:600px){main div:has(>img[src*="img/"],>img.fauto),.quiz-img-wrap{width:min(94vw,100%)!important;height:min(38vh,300px)!important;min-height:200px!important;max-height:min(38vh,300px)!important}}</style>
+<!-- qp-restore-name:start | reversibile: rimuovere questo blocco --><script>
+(function () {
+  "use strict";
+  function readData() {
+    try {
+      var d = JSON.parse(localStorage.getItem("qp40_v4") || "{}");
+      return d && typeof d === "object" ? d : {};
+    } catch (e) { return {}; }
+  }
+  function savedMatch(d) {
+    var saved = (localStorage.getItem("qp_name_user") || "").trim();
+    if (!saved || !d.users || typeof d.users !== "object") return null;
+    var wanted = saved.toLowerCase();
+    var key = Object.keys(d.users).find(function (k) {
+      var u = d.users[k] || {};
+      return k.toLowerCase() === wanted ||
+        String(u.name || "").trim().toLowerCase() === wanted;
+    });
+    return key ? { key: key, name: saved } : null;
+  }
+  function restore() {
+    var d = readData(), m = savedMatch(d);
+    if (!m) return null;
+    if (d.currentUser !== m.key || d.rememberMe !== true) {
+      d.currentUser = m.key;
+      d.rememberMe = true;
+      try { localStorage.setItem("qp40_v4", JSON.stringify(d)); } catch (e) {}
+    }
+    return m;
+  }
+  function persist() {
+    try {
+      var d = readData(), m = savedMatch(d);
+      var key = m ? m.key :
+        (d.currentUser && d.users && d.users[d.currentUser] ? d.currentUser : null);
+      if (!key) return;
+      d.currentUser = key;
+      d.rememberMe = true;
+      localStorage.setItem("qp40_v4", JSON.stringify(d));
+      var u = d.users[key] || {};
+      localStorage.setItem("qp_name_user", m ? m.name : (u.name || key));
+    } catch (e) {}
+  }
+  window.addEventListener("pagehide", persist);
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "hidden") persist();
+  });
+  restore();
+  var started = Date.now();
+  var timer = setInterval(function () {
+    if (Date.now() - started > 20000) { clearInterval(timer); return; }
+    var m = restore();
+    if (!m || document.getElementById("qp-box")) return;
+    var text = document.body ? (document.body.innerText || "") : "";
+    if (text.indexOf("BENVENUTO") === -1 || text.indexOf("IL TUO NOME") === -1) return;
+    var inputs = Array.prototype.slice.call(
+      document.querySelectorAll('input[type="text"], input:not([type])')
+    ).filter(function (i) {
+      return i.id !== "qp-in" && !i.disabled && !i.readOnly &&
+        i.getClientRects().length > 0;
+    });
+    var input = inputs.find(function (i) {
+      return /nome/i.test([i.placeholder, i.name, i.id,
+        i.getAttribute("aria-label") || ""].join(" "));
+    }) || inputs[0];
+    if (!input) return;
+    var current = (input.value || "").trim();
+    if (current && current.toLowerCase() !== m.name.toLowerCase()) return;
+    var setter = Object.getOwnPropertyDescriptor(
+      window.HTMLInputElement.prototype, "value");
+    if (setter && setter.set) setter.set.call(input, m.name);
+    else input.value = m.name;
+    if (input._valueTracker) input._valueTracker.setValue("");
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+    input.dispatchEvent(new KeyboardEvent("keyup", {
+      bubbles: true, key: m.name.slice(-1)
+    }));
+    var button = Array.prototype.slice.call(
+      document.querySelectorAll("button")
+    ).find(function (b) {
+      return (b.innerText || "").trim().toUpperCase() === "CONFERMA";
+    });
+    if (button && !button.disabled &&
+        button.getAttribute("aria-disabled") !== "true") {
+      clearInterval(timer);
+      button.click();
+    }
+  }, 250);
+})();
+</script>
+<!-- qp-restore-name:end -->
+</body></html>
