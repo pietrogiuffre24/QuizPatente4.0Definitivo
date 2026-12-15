@@ -180,10 +180,10 @@ function getActiveUid(d){
 function askLogin(){if(sessionStorage.getItem("qp_admin_entry")==="1")return;
   if(location.hash.toLowerCase().includes("admin")||(document.body.innerText||"").includes("PANNELLO ADMIN")||document.getElementById("qp-box"))return;
   const d=getD(),uid=getActiveUid(d);
-  if(uid&&d.users&&d.users[uid]){
+  if(uid&&d.users&&d.users[uid]&&sessionStorage.getItem("qp_switching_student")!=="1"){
     const qpName=(d.users[uid]&&d.users[uid].name)||uid;try{localStorage.setItem("qp_name_user",qpName)}catch(e){}
     try{localStorage.setItem("qp_name_IL TUO NOME",qpName)}catch(e){}
-    const qpT=setInterval(()=>{const tx=document.body.innerText||"";if(!tx.includes("BENVENUTO")||!tx.includes("IL TUO NOME")||document.getElementById("qp-in"))return;const inp=document.querySelector('input[type="text"]');const b=[...document.querySelectorAll("button")].find(x=>(x.innerText||"").trim().toUpperCase()==="CONFERMA");if(!inp||!b)return;if(inp.value!==qpName){Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(inp,qpName);inp.dispatchEvent(new Event("input",{bubbles:true}));inp.dispatchEvent(new KeyboardEvent("keyup",{bubbles:true,key:"a"}));return;}if(!b.disabled){clearInterval(qpT);b.click();}},300);
+    const qpT=setInterval(()=>{if(sessionStorage.getItem("qp_switching_student")==="1"){clearInterval(qpT);return}const tx=document.body.innerText||"";if(!tx.includes("BENVENUTO")||!tx.includes("IL TUO NOME")||document.getElementById("qp-in"))return;const inp=document.querySelector('input[type="text"]');const b=[...document.querySelectorAll("button")].find(x=>(x.innerText||"").trim().toUpperCase()==="CONFERMA");if(!inp||!b)return;if(inp.value!==qpName){Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(inp,qpName);inp.dispatchEvent(new Event("input",{bubbles:true}));inp.dispatchEvent(new KeyboardEvent("keyup",{bubbles:true,key:"a"}));return;}if(!b.disabled){clearInterval(qpT);b.click();}},300);
     return;
   }
   const w=document.createElement("div");w.id="qp-box";
@@ -202,7 +202,7 @@ function askLogin(){if(sessionStorage.getItem("qp_admin_entry")==="1")return;
       c.boundDevice=null;
       await fetch(DB+"/users/"+encodeURIComponent(key)+".json",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(c)});
       const s=getD();s.users=s.users||{};s.users[key]=c;s.currentUser=key;s.rememberMe=true;setD(s);
-      localStorage.setItem("qp_name_user",key);
+      localStorage.setItem("qp_name_user",key);try{sessionStorage.removeItem("qp_switching_student")}catch(e){}
       w.remove();location.reload();
     }catch(e){er.textContent="Errore di rete";qpGo.disabled=false;}
   };
@@ -219,13 +219,13 @@ async function sync(){if(sessionStorage.getItem("qp_admin_entry")==="1"&&!((docu
       const h=JSON.stringify(m);
       if(h!==lh){lh=h;d.users=m;setD(d);await fetch(DB+"/admin_vault_26.json",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({users:m,adminUser:d.adminUser||"pietrogiuffre24@gmail.com",adminPass:d.adminPass||""})});if(typeof render==="function")try{render()}catch(e){}}
     }else{
-      const id=getActiveUid(d);
+      const id=sessionStorage.getItem("qp_switching_student")==="1"?null:getActiveUid(d);
       if(id&&d.users&&d.users[id]){
         const url=DB+"/users/"+encodeURIComponent(id)+".json",ur=await fetch(url),uc=await ur.json();
         if(uc&&uc.deleted){delete d.users[id];d.currentUser=null;localStorage.removeItem("qp_name_user");setD(d);location.reload();return}
         
         if(!uc)return;const m=Object.assign({},uc,d.users[id],{boundDevice:null,deleted:false}),h=JSON.stringify(m);
-        if(h!==lh){lh=h;d.users[id]=m;d.currentUser=id;setD(d);await fetch(url,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(m)});}
+        if(h!==lh&&sessionStorage.getItem("qp_switching_student")!=="1"){lh=h;d.users[id]=m;d.currentUser=id;setD(d);await fetch(url,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(m)});}
       }
     }
   }catch(e){}finally{busy=false}
@@ -257,7 +257,7 @@ sync();setInterval(sync,5000);
     });
     return key ? { key: key, name: saved } : null;
   }
-  function restore() {
+  function restore() { if (sessionStorage.getItem("qp_switching_student") === "1") return null;
     var d = readData(), m = savedMatch(d);
     if (!m) return null;
     if (d.currentUser !== m.key || d.rememberMe !== true) {
@@ -267,7 +267,7 @@ sync();setInterval(sync,5000);
     }
     return m;
   }
-  function persist() {
+  function persist() { if (sessionStorage.getItem("qp_switching_student") === "1") return;
     try {
       var d = readData(), m = savedMatch(d);
       var key = m ? m.key :
@@ -329,4 +329,4 @@ sync();setInterval(sync,5000);
 })();
 </script>
 <!-- qp-restore-name:end --><!-- qp-admin-entry:start (reversibile: rimuovere questo blocco per annullare) --><script>(function(){try{var flagged=false;try{flagged=sessionStorage.getItem("qp_admin_entry")==="1";}catch(e){}if(location.hash.indexOf("/admin")!==-1||flagged){try{sessionStorage.setItem("qp_admin_entry","1");}catch(e){}var removeBox=function(){var box=document.getElementById("qp-box");if(box&&box.parentNode){box.parentNode.removeChild(box);}};removeBox();if(!localStorage.getItem("qp_user")){localStorage.setItem("qp_user",JSON.stringify({id:"admin-entry",name:"Admin"}));}if(!flagged){location.hash="#/admin";}}else{var user=null;try{user=JSON.parse(localStorage.getItem("qp_user")||"null");}catch(e){}if(user&&user.id==="admin-entry"){localStorage.removeItem("qp_user");try{sessionStorage.removeItem("qp_admin_entry");}catch(e){}}}}catch(e){}})();</script><!-- qp-admin-entry:end -->
-<!-- qp-cambia-allievo:start (reversibile: rimuovere questo blocco per annullare) --><script>(function(){try{var b=document.createElement('button');b.type='button';b.textContent='Cambia allievo';b.setAttribute('data-testid','btn-cambia-allievo');b.style.cssText='position:fixed;left:16px;bottom:16px;z-index:9998;padding:10px 14px;border-radius:999px;border:1px solid #CBD5E1;background:#ffffff;color:#0F172A;font:600 14px system-ui,sans-serif;box-shadow:0 4px 16px rgba(15,23,42,.18);cursor:pointer;display:none';var clear=function(){try{sessionStorage.removeItem('qp_admin_entry');localStorage.removeItem('qp_user');localStorage.removeItem('qp_name_user');localStorage.removeItem('qp_name_IL TUO NOME');var raw=localStorage.getItem('qp40_v4');if(raw){var db=JSON.parse(raw);if(db&&typeof db==='object'){delete db.currentUser;delete db.rememberMe;localStorage.setItem('qp40_v4',JSON.stringify(db));}}}catch(e){}location.hash='#/welcome';location.reload();};b.onclick=clear;document.body.appendChild(b);if(location.hash==='#/cambia-allievo')clear();var tick=function(){try{var t=document.body?document.body.innerText:'';var home=location.hash.indexOf('#/home')===0||location.hash.indexOf('#/cat/')===0||location.hash.indexOf('#/lic/')===0;var blocked=t.indexOf('PANNELLO ADMIN')!==-1||t.indexOf('ACCESSO PANNELLO ADMIN')!==-1||t.indexOf('ACCESSO ALLIEVO')!==-1;var v=(home&&!blocked)?'block':'none';if(b.style.display!==v)b.style.display=v;}catch(e){}};tick();setInterval(tick,500);}catch(e){}})();</script><!-- qp-cambia-allievo:end --></body></html>
+<!-- qp-cambia-allievo:start (reversibile: rimuovere questo blocco per annullare) --><script>(function(){try{var b=document.createElement('button');b.type='button';b.textContent='Cambia allievo';b.setAttribute('data-testid','btn-cambia-allievo');b.style.cssText='position:fixed;left:16px;bottom:16px;z-index:9998;padding:10px 14px;border-radius:999px;border:1px solid #CBD5E1;background:#ffffff;color:#0F172A;font:600 14px system-ui,sans-serif;box-shadow:0 4px 16px rgba(15,23,42,.18);cursor:pointer;display:none';var clear=function(){try{sessionStorage.setItem('qp_switching_student','1');}catch(e){}try{sessionStorage.removeItem('qp_admin_entry');localStorage.removeItem('qp_user');localStorage.removeItem('qp_name_user');localStorage.removeItem('qp_name_IL TUO NOME');var raw=localStorage.getItem('qp40_v4');if(raw){var db=JSON.parse(raw);if(db&&typeof db==='object'){delete db.currentUser;delete db.rememberMe;localStorage.setItem('qp40_v4',JSON.stringify(db));}}}catch(e){}location.hash='#/welcome';location.reload();};b.onclick=clear;document.body.appendChild(b);if(location.hash==='#/cambia-allievo')clear();var tick=function(){try{var t=document.body?document.body.innerText:'';var home=location.hash.indexOf('#/home')===0||location.hash.indexOf('#/cat/')===0||location.hash.indexOf('#/lic/')===0;var blocked=t.indexOf('PANNELLO ADMIN')!==-1||t.indexOf('ACCESSO PANNELLO ADMIN')!==-1||t.indexOf('ACCESSO ALLIEVO')!==-1;var v=(home&&!blocked)?'block':'none';if(b.style.display!==v)b.style.display=v;}catch(e){}};tick();setInterval(tick,500);}catch(e){}})();</script><!-- qp-cambia-allievo:end --></body></html>
