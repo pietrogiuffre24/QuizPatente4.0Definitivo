@@ -1,1 +1,1 @@
-{"background_color":"#0f172a","display":"standalone","icons":[{"purpose":"any","sizes":"any","src":"./admin-icon.svg","type":"image/svg+xml"}],"name":"Quiz Patente Admin","scope":"./","short_name":"Quiz Admin","start_url":"./admin.html","theme_color":"#0f172a"}
+{"name":"Quiz Patente 5.0 Admin","short_name":"Quiz Patente 5.0 Admin","start_url":"./admin.html","scope":"./","display":"standalone","background_color":"#ffffff","theme_color":"#16a34a","icons":[{"src":"admin-icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]}
