@@ -214,8 +214,8 @@ async function sync(){if(sessionStorage.getItem("qp_admin_entry")==="1"&&!((docu
   try{
     const d=getD(),adm=location.hash.toLowerCase().includes("admin")||(document.body.innerText||"").includes("PANNELLO ADMIN");
     if(adm){
-      const vr=await fetch(DB+"/admin_vault_26.json"),v=(await vr.json())||{},m=Object.assign({},v.users||{},d.users||{});
-      for(const id of Object.keys(m)){try{const ur=await fetch(DB+"/users/"+encodeURIComponent(id)+".json"),uc=await ur.json();if(uc&&typeof uc==="object")m[id]=Object.assign({},m[id],uc)}catch(e){}}
+      try{const lb=JSON.parse(localStorage.getItem("qp_local_db")||"{}"),arr=Array.isArray(lb.users)?lb.users:Object.values(lb.users||{});d.users=d.users||{};for(const bu of arr){if(!bu||typeof bu!=="object")continue;const key=String(bu.name||bu.nome||"").trim().toLowerCase();if(!key||key==="admin"||/[.$#\[\]\/]/.test(key))continue;const prev=d.users[key]||{};d.users[key]=Object.assign({},bu,prev,{name:bu.name||key,nome:bu.nome||bu.name||key,blocked:!!bu.blocked,deleted:!!(bu.blocked||bu.deleted)})}}catch(e){}const vr=await fetch(DB+"/admin_vault_26.json"),v=(await vr.json())||{},m=Object.assign({},v.users||{},d.users||{});
+      for(const id of Object.keys(m)){try{const ur=await fetch(DB+"/users/"+encodeURIComponent(id)+".json"),uc=await ur.json();if(uc&&typeof uc==="object")m[id]=Object.assign({},m[id],uc);else if(id.toLowerCase()!=="admin"&&m[id]&&!m[id].deleted&&!m[id].blocked){await fetch(DB+"/users/"+encodeURIComponent(id)+".json",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.assign({},m[id],{name:m[id].name||id,nome:m[id].nome||m[id].name||id,deleted:false,boundDevice:null}))})}}catch(e){}}
       const h=JSON.stringify(m);
       if(h!==lh){lh=h;d.users=m;setD(d);await fetch(DB+"/admin_vault_26.json",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({users:m,adminUser:d.adminUser||"pietrogiuffre24@gmail.com",adminPass:d.adminPass||""})});if(typeof render==="function")try{render()}catch(e){}}
     }else{
