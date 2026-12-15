@@ -166,7 +166,7 @@ function openAdm(){
 }
 setInterval(()=>{
   document.querySelectorAll("button,a").forEach(el=>{if((el.innerText||"").trim()==="Admin"){if(sessionStorage.getItem("qp_admin_entry")!=="1")el.style.setProperty("display","none","important");if(!opened&&location.hash.toLowerCase().includes("admin")){opened=true;openAdm()}}});
-  if((document.body.innerText||"").includes("PANNELLO ADMIN")){const bx=document.getElementById("qp-box");if(bx)bx.remove();}
+  if((document.body.innerText||"").includes("PANNELLO ADMIN")&&sessionStorage.getItem("qp_switching_student")!=="1"){const bx=document.getElementById("qp-box");if(bx)bx.remove();}
 },250);
 document.addEventListener("keydown",e=>{if(e.altKey&&e.key.toLowerCase()==="a"){e.preventDefault();openAdm()}});
 const getD=()=>{try{return JSON.parse(localStorage.getItem("qp40_v4")||"{}")}catch(e){return{}}};
