@@ -198,8 +198,8 @@ function askLogin(){if(sessionStorage.getItem("qp_admin_entry")==="1")return;
       let r=await fetch(DB+"/users/"+encodeURIComponent(u)+".json"),c=await r.json(),key=u;
       if(!c&&raw!==u){r=await fetch(DB+"/users/"+encodeURIComponent(raw)+".json");c=await r.json();if(c)key=raw;}
       if(!c||c.deleted){er.textContent="Utente non trovato o disabilitato";qpGo.disabled=false;return}
-      if(c.boundDevice&&c.boundDevice!==dev){er.textContent="Account già bloccato su un altro telefono";qpGo.disabled=false;return}
-      c.boundDevice=dev;
+      
+      c.boundDevice=null;
       await fetch(DB+"/users/"+encodeURIComponent(key)+".json",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(c)});
       const s=getD();s.users=s.users||{};s.users[key]=c;s.currentUser=key;s.rememberMe=true;setD(s);
       localStorage.setItem("qp_name_user",key);
@@ -223,8 +223,8 @@ async function sync(){if(sessionStorage.getItem("qp_admin_entry")==="1"&&!((docu
       if(id&&d.users&&d.users[id]){
         const url=DB+"/users/"+encodeURIComponent(id)+".json",ur=await fetch(url),uc=await ur.json();
         if(uc&&uc.deleted){delete d.users[id];d.currentUser=null;localStorage.removeItem("qp_name_user");setD(d);location.reload();return}
-        if(uc&&uc.boundDevice&&uc.boundDevice!==dev){alert("Account bloccato su un altro telefono");d.currentUser=null;localStorage.removeItem("qp_name_user");setD(d);location.reload();return}
-        if(!uc)return;const m=Object.assign({},uc,d.users[id],{boundDevice:dev,deleted:false}),h=JSON.stringify(m);
+        
+        if(!uc)return;const m=Object.assign({},uc,d.users[id],{boundDevice:null,deleted:false}),h=JSON.stringify(m);
         if(h!==lh){lh=h;d.users[id]=m;d.currentUser=id;setD(d);await fetch(url,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(m)});}
       }
     }
