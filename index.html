@@ -389,7 +389,7 @@ function fix(){
                                                                                var m=/(\d+)\s*(?:\/|di)\s*(\d+)/.exec(document.body.innerText||'');
                                                                                  if(m&&+m[1]>=+m[2])return;
                                                                                    var all=[].slice.call(document.querySelectorAll('button'));
-                                                                                     var avanti=all.find(function(x){return (x.textContent||'').trim().toUpperCase()==='AVANTI'&&!x.disabled});
+                                                                                     var avanti=all.find(function(x){return (x.textContent||'').trim().toUpperCase().indexOf('AVANTI')>=0&&!x.disabled});
                                                                                        if(avanti){avanti.click();return}
                                                                                          var br=b.getBoundingClientRect();
                                                                                            var cand=all.filter(function(x){var t=(x.textContent||'').trim();var r=x.getBoundingClientRect();return t.length<=2&&!/\d/.test(t)&&!x.disabled&&r.width>30&&r.width<90&&r.top>br.top-10&&r.top<br.bottom+140});
