@@ -362,7 +362,7 @@ function fix(){
                                   if(light(bg2)){if(b.style.color!=='rgb(17, 17, 17)')b.style.setProperty('color','#111111','important');b.style.setProperty('background-color','#ffffff','important');b.style.setProperty('opacity','1','important');b.style.setProperty('visibility','visible','important')}
                                     }
                                       var r=b.getBoundingClientRect();
-                                        if(r.width>120&&r.height>56){
+                                        var tm=txt.match(/^(\d\d)\s/);if(tm&&txt.indexOf('quiz')>-1&&!rec.border){rec.border=['#dc2626','#ca8a04','#16a34a','#ea580c','#0284c7','#9333ea'][(parseInt(tm[1],10)-1)%6];rec.borderSat=100;}if(r.width>120&&r.height>56){
                                            var bc=rgb(getComputedStyle(b).borderTopColor);
                                               if(bc&&sat(bc)>40&&sat(bc)>=rec.borderSat){
                                                   var generic=(bc[0]===205&&bc[1]===33&&bc[2]===42)||(bc[0]===0&&bc[1]===140&&bc[2]===69);
