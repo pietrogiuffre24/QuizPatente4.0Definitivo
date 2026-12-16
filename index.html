@@ -354,7 +354,7 @@ function fix(){
                if(light(bg)&&light(col))rec.fixText=true;
                   if(light(bg)){b.querySelectorAll('*').forEach(function(e){var c=rgb(getComputedStyle(e).color);if(c&&c[0]>170&&c[1]>170&&c[2]>170)rec.kids.push(e)})}
                     }
-                      rec.kids.forEach(function(e){if(e.style.color!=='rgb(17, 17, 17)')e.style.setProperty('color','#111111','important')});if(!rec.t||Date.now()-rec.t>600){rec.t=Date.now();var bg3=rgb(getComputedStyle(b).backgroundColor);if(light(bg3)){b.querySelectorAll('*').forEach(function(e){var cs2=getComputedStyle(e),c=rgb(cs2.color),eb=rgb(cs2.backgroundColor);if(c&&c[0]>170&&c[1]>170&&c[2]>170&&(!eb||eb[3]===0||light(eb)))e.style.setProperty('color','#111111','important')});if(light(rgb(getComputedStyle(b).color)))rec.fixText=true}}
+                      rec.kids.forEach(function(e){if(e.style.color!=='rgb(17, 17, 17)')e.style.setProperty('color','#111111','important')});if(!rec.t||Date.now()-rec.t>600){rec.t=Date.now();var bg3=rgb(getComputedStyle(b).backgroundColor);if(!bg3||bg3[3]===0||light(bg3)){b.querySelectorAll('*').forEach(function(e){var cs2=getComputedStyle(e),c=rgb(cs2.color),eb=rgb(cs2.backgroundColor);if(c&&c[0]>170&&c[1]>170&&c[2]>170&&(!eb||eb[3]===0||light(eb)))e.style.setProperty('color','#111111','important')});if(light(rgb(getComputedStyle(b).color)))rec.fixText=true}}
                         var up=txt.toUpperCase();
                           var label=(up==='S\u00cc'||up==='SI'||up==='NO'||up==='AVANTI'||up==='NON SO'||/^\d+\s*[-\u2013]\s*\d+$/.test(up)||(txt.length<32&&(up.indexOf('CONSEGNA')>=0||up.indexOf('INIZIA')>=0)));
                             if(rec.fixText||label){
@@ -379,7 +379,7 @@ function fix(){
                                                                    document.addEventListener('click',function(ev){
                                                                     var b=ev.target.closest&&ev.target.closest('button');if(!b)return;
                                                                      var txt=(b.textContent||'').replace(/\s+/g,' ').trim().toUpperCase();
-                                                                      if(!/(^|\s)(VERO|FALSO|NON SO)$/.test(txt))return;
+                                                                      if(txt.length>12||!/(VERO|FALSO|NONSO|NON SO)$/.test(txt))return;
                                                                        var now=Date.now();
                                                                         if(b===lastBtn&&now-lastTime<600){ev.stopPropagation();ev.preventDefault();return}
                                                                          lastBtn=b;lastTime=now;
@@ -392,7 +392,7 @@ function fix(){
                                                                                      var avanti=all.find(function(x){return (x.textContent||'').trim().toUpperCase()==='AVANTI'&&!x.disabled});
                                                                                        if(avanti){avanti.click();return}
                                                                                          var br=b.getBoundingClientRect();
-                                                                                           var cand=all.filter(function(x){var t=(x.textContent||'').trim();var r=x.getBoundingClientRect();return !t&&!x.disabled&&r.width>30&&r.width<90&&r.top>br.top-10&&r.top<br.bottom+140});
+                                                                                           var cand=all.filter(function(x){var t=(x.textContent||'').trim();var r=x.getBoundingClientRect();return t.length<=2&&!/\d/.test(t)&&!x.disabled&&r.width>30&&r.width<90&&r.top>br.top-10&&r.top<br.bottom+140});
                                                                                              cand.sort(function(a,c){return c.getBoundingClientRect().left-a.getBoundingClientRect().left});
                                                                                                if(cand[0])cand[0].click();
                                                                                                 },420);
