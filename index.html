@@ -336,7 +336,7 @@ sync();setInterval(sync,5000);
 <style id="qp-topic-tiles-style">main:has(>h2) button:has(h3){background:#fff!important;color:#000!important;border:1.5px solid #999!important;box-shadow:none!important;outline:none!important;font-size:13px!important}main:has(>h2) button:has(h3) *{color:#000!important}main:has(>h2) button:has(h3) h3{font-size:15px!important;line-height:1.15!important}main:has(>h2) button:has(h3):nth-of-type(6n+2){border-color:#dc2626!important}main:has(>h2) button:has(h3):nth-of-type(6n+3){border-color:#ca8a04!important}main:has(>h2) button:has(h3):nth-of-type(6n+4){border-color:#16a34a!important}main:has(>h2) button:has(h3):nth-of-type(6n+5){border-color:#ea580c!important}main:has(>h2) button:has(h3):nth-of-type(6n+6){border-color:#0284c7!important}main:has(>h2) button:has(h3):nth-of-type(6n+7){border-color:#9333ea!important}</style>
 
 <script id="qp-topic-tiles-v2">(function(){var C=['#dc2626','#ca8a04','#16a34a','#ea580c','#0284c7','#9333ea'];function f(){var ok=[].slice.call(document.querySelectorAll('h1')).some(function(h){return h.textContent.indexOf('QUIZ PER ARGOMENTO')>=0});if(!ok)return;var bs=[].slice.call(document.querySelectorAll('button')).filter(function(b){return b.querySelector('h3')&&/quiz/.test(b.textContent)});bs.forEach(function(b,i){var c=C[i%C.length];b.style.setProperty('background-color','#ffffff','important');b.style.setProperty('color','#000000','important');b.style.setProperty('border-width','1.5px','important');b.style.setProperty('border-style','solid','important');b.style.setProperty('border-color',c,'important');b.style.setProperty('box-shadow','none','important');b.style.setProperty('outline','none','important');b.style.setProperty('font-size','13px','important');[].slice.call(b.querySelectorAll('*')).forEach(function(e){e.style.setProperty('color','#000000','important');if(e.tagName==='H3'){e.style.setProperty('font-size','15px','important');e.style.setProperty('line-height','1.15','important')}})})}setInterval(f,250);f()})();</script>
-<style id="qp-fix-1612-style">button{animation:none!important;transition:none!important}button,button *{text-shadow:none!important}</style>
+<style id="qp-fix-1612-style">button{animation:none!important;transition:none!important}button,button *{text-shadow:none!important;-webkit-text-stroke:0!important}</style>
 <script id="qp-fix-1612">
 (function(){
 if(window.__qpFix1612)return;window.__qpFix1612=1;
@@ -346,7 +346,7 @@ function sat(c){return c?Math.max(c[0],c[1],c[2])-Math.min(c[0],c[1],c[2]):0}
 var seen=new WeakMap();
 function fix(){
  document.querySelectorAll('button').forEach(function(b){
-   var txt=(b.textContent||'').replace(/\s+/g,' ').trim();
+   var txt=(b.textContent||'').replace(/\s+/g,' ').trim();if(/Installa App|SBLOCCA|Cambia allievo/i.test(txt)){b.style.setProperty('display','none','important');return;}
      var sig=txt+'|'+b.className;
        var rec=seen.get(b);
          if(!rec||rec.sig!==sig){rec={sig:sig,border:null,borderSat:-1,fixText:false,kids:[]};seen.set(b,rec);
