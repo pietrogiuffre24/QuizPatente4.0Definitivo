@@ -386,7 +386,7 @@ function fix(){
                                                                           if(timer)clearTimeout(timer);
                                                                            timer=setTimeout(function(){
                                                                              timer=null;lastBtn=null;
-                                                                               var m=/(\d+)\s*(?:\/|di)\s*(\d+)/.exec(document.body.innerText||'');
+                                                                               var mm=[].slice.call((document.body.innerText||'').matchAll(/(\d+)\s*(?:\/|di)\s*(\d+)/g));var m=mm.find(function(z){return +z[2]>=10});
                                                                                  if(m&&+m[1]>=+m[2])return;
                                                                                    var all=[].slice.call(document.querySelectorAll('button'));
                                                                                      var avanti=all.find(function(x){return (x.textContent||'').trim().toUpperCase().indexOf('AVANTI')>=0&&!x.disabled});
