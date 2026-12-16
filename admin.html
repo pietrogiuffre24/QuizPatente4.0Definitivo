@@ -10,7 +10,7 @@
 </main><script>
 var DB='https://quizpatente4-default-rtdb.europe-west1.firebasedatabase.app/qp40';var USERS={},VAULT={users:{},deletedUsers:{}};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function jget(p){return fetch(DB+p).then(function(r){return r.json()}).catch(function(){return null})}
+function jget(p){return fetch(DB+p+(p.indexOf('?')<0?'?':'&')+'_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).catch(function(){return null})}
 function jput(p,v){return fetch(DB+p,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(v)})}
 function jpatch(p,v){return fetch(DB+p,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(v)})}
 function jdel(p){return fetch(DB+p,{method:'DELETE'})}
