@@ -1,0 +1,85 @@
+name: fix-contorni-1712c
+on:
+  push:
+    paths: ['.github/workflows/fix-contorni-1712c.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'PY'
+          import re,sys,subprocess,hashlib
+          s=open('index.html',encoding='utf-8').read()
+          orig=s;rep=[]
+          def p(*a): rep.append(' '.join(str(x) for x in a))
+          p('before len',len(s),'sha',hashlib.sha256(s.encode()).hexdigest()[:16])
+          for t in ['setInterval','requestAnimationFrame','MutationObserver','qp-']:
+              p('before count',t,s.count(t))
+          ids={'qp-clean-style','qp-min-style','qp-min','qp-clean-off','qp-topic-tiles-v3','qp-topic-tiles-style','qp-topic-tiles-v2','qp-fix-1612-style','qp-fix-1612','qp-button-text'}
+          seen=set();out=[];last=0;topic_timer=0;cats_fixed=0
+          for m in re.finditer(r'<(style|script)([^>]*)>(.*?)</\1>',s,re.S|re.I):
+              tag,attrs,body=m.group(1),m.group(2),m.group(3)
+              mid=re.search(r'id="([^"]+)"',attrs)
+              bid=mid.group(1) if mid else ''
+              out.append(s[last:m.start()]);last=m.end()
+              if bid in ids:
+                  seen.add(bid);p('removed block',bid,len(body));continue
+              if 'QUIZ PER ARGOMENTO' in body and 'setInterval(f,300)' in body:
+                  topic_timer+=1;p('removed unnamed topic timer',len(body));continue
+              if 'cats[k]' in body and '4px solid' in body:
+                  for exact in ["b.style.border='4px solid '+cats[k];","if(h)h.style.color=cats[k]","b.querySelectorAll('*').forEach(function(el){el.style.color='#14532d'});"]:
+                      c=body.count(exact);body=body.replace(exact,'');p('cats exact removed',exact[:40],c)
+                  body,n=re.subn(r"var cats=\{[^}]*\};",'',body);p('cats map removed',n)
+                  if 'cats[k]' in body or '4px solid' in body: print('FAIL cats remain');sys.exit(1)
+                  open('/tmp/chk.js','w',encoding='utf-8').write(body)
+                  r=subprocess.run(['node','--check','/tmp/chk.js'],capture_output=True,text=True)
+                  p('sync block node check',r.returncode,r.stderr[-300:])
+                  if r.returncode!=0: print('FAIL node sync');sys.exit(1)
+                  cats_fixed+=1
+                  out.append('<'+tag+attrs+'>'+body+'</'+tag+'>');continue
+              out.append(m.group(0))
+          out.append(s[last:]);s=''.join(out)
+          p('seen ids',sorted(seen),'topic_timer',topic_timer,'cats_fixed',cats_fixed)
+          if seen!=ids or topic_timer!=1 or cats_fixed!=1: print('FAIL counts');sys.exit(1)
+          PAL=['#e11d48','#f97316','#d97706','#16a34a','#0284c7','#7c3aed','#db2777','#0891b2']
+          TOP=['#dc2626','#ca8a04','#16a34a','#ea580c','#0284c7','#9333ea']
+          css=['.animate-rise{animation:none!important;opacity:1!important;transform:none!important}','.card-silver{transition:none!important}']
+          base='button[data-testid^="category-card-"],button[data-testid^="license-card-"],button[data-testid^="topic-card-"]'
+          css.append(base+'{background:#fff!important;color:#111!important;border:1.5px solid #16a34a!important;transition:none!important;animation:none!important;opacity:1!important;-webkit-tap-highlight-color:transparent}')
+          css.append(base.replace(',', ' *,')+' *{color:#111!important;transition:none!important;animation:none!important;opacity:1!important;visibility:visible!important}')
+          css.append('button[data-testid^="category-card-"]>span:first-child{display:none!important}')
+          css.append('button[data-testid^="topic-card-"]{font-size:13px!important}')
+          css.append('button[data-testid^="topic-card-"] h3{font-size:15px!important;line-height:1.15!important}')
+          for idx,col in enumerate(PAL):
+              for kind in ['category-card-','license-card-']:
+                  css.append(f'button[data-testid^="{kind}"]:nth-of-type(8n+{idx+1}){{border-color:{col}!important}}')
+          for idx,col in enumerate(TOP):
+              css.append(f'button[data-testid^="topic-card-"]:nth-of-type(6n+{idx+1}){{border-color:{col}!important}}')
+          exact=[('category-card-amab',PAL[0]),('category-card-superiori',PAL[1]),('category-card-cqc',PAL[2]),('category-card-cap',PAL[3]),('category-card-nautica',PAL[4]),('category-card-revisione',PAL[5]),('category-card-revisioni',PAL[5]),('license-card-am',PAL[0]),('license-card-a1',PAL[1]),('license-card-a2',PAL[2]),('license-card-a',PAL[3]),('license-card-b1',PAL[4]),('license-card-b',PAL[5]),('license-card-AM',PAL[0]),('license-card-A1',PAL[1]),('license-card-A2',PAL[2]),('license-card-A',PAL[3]),('license-card-B1',PAL[4]),('license-card-B',PAL[5])]
+          for tid,col in exact: css.append(f'button[data-testid="{tid}"]{{border-color:{col}!important}}')
+          for n in range(1,61):
+              col=TOP[(n-1)%6]
+              css.append(f'button[data-testid="topic-card-{n}"],button[data-testid="topic-card-{n:02d}"],button[data-testid="topic-card-t{n}"]{{border-color:{col}!important}}')
+          head='<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="qp-version" content="contorni-fermi-1712-1"><style id="qp-contorni-fermi-1712">'+''.join(css)+'</style>'
+          if '</head>' not in s or 'qp-contorni-fermi-1712' in s: print('FAIL head');sys.exit(1)
+          s=s.replace('</head>',head+'</head>',1)
+          for m in re.finditer(r'<(style|script)([^>]*)>(.*?)</\1>',s,re.S|re.I):
+              b=m.group(3)
+              if len(b)<25000 and 'border' in b and ('setInterval' in b or 'requestAnimationFrame' in b):
+                  p('remaining border timer block',m.group(2).strip()[:100],len(b),b[:140].replace('\n',' '))
+          for t in ['setInterval','requestAnimationFrame','MutationObserver','qp-','qp-min','qp-fix-1612','qp-button-text']:
+              p('after count',t,s.count(t))
+          p('after len',len(s),'delta',len(s)-len(orig),'sha',hashlib.sha256(s.encode()).hexdigest()[:16])
+          open('index.html','w',encoding='utf-8').write(s)
+          open('tools/fix_contorni_1712_report.txt','w',encoding='utf-8').write('\n'.join(rep))
+          print('\n'.join(rep))
+          PY
+          git config user.name fix
+          git config user.email fix@users.noreply.github.com
+          git add index.html tools/fix_contorni_1712_report.txt
+          git diff --cached --quiet || git commit -m 'fix contorni fermi 1712'
+          git push
