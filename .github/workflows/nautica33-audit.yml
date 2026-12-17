@@ -10,30 +10,61 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Pagine MIT
+      - name: Simulazione copertura
         run: |
-          pip install -q pymupdf pillow
           python3 - <<'PY'
-          import urllib.request,json,re
-          import fitz
-          def get(u):
-              req=urllib.request.Request(u,headers={'User-Agent':'Mozilla/5.0'})
-              return urllib.request.urlopen(req,timeout=60).read()
-          data=get('https://www.mit.gov.it/nfsmitgov/files/media/normativa/2022-02/ALLEGATO%20A%20DD%2010%20DEL%2025GEN2022.pdf')
-          doc=fitz.open(stream=data,filetype='pdf')
-          for pno in [39,51,58,60,66,67,68,69,70,71,72,73,74,75,76,77]:
-              pix=doc[pno-1].get_pixmap(matrix=fitz.Matrix(2,2))
-              pix.save(f'mit-page-{pno}.png')
-          db=json.load(open('database_quiz.json',encoding='utf-8')); qs=db['extra']
-          idx=[8963,9075,9097,9098,9139,9163,9171,9172,9173,9174,9175,9177,9178,9179,9180,9181,9182,9183,9184,9185,9187,9188,9189,9193,9194,9219,9225,9226]
+          import re,json,collections,os
           out=[]
-          for i in idx:
-              q=qs[i]; out.append(f"{i} {q['topic']} {q['id']} ans={q['answer']} txt={q['text']} opt={q['options']} expl={str(q.get('explanation'))[:200]}")
+          def p(*a): out.append(' '.join(str(x) for x in a))
+          for f in ['index.html','xp/index.html','tools/build_offline.py']:
+              t=open(f,encoding='utf-8',errors='ignore').read() if os.path.exists(f) else ''
+              p(f,'bytes',len(t),'qp-nautica-idfig',t.count('qp-nautica-idfig'),'qp-nautica-figure',t.count('qp-nautica-figure'),'counter34',t.count('__c=34'),'ialacolreg',t.count('ialacolreg'))
+          idx=open('index.html',encoding='utf-8',errors='ignore').read()
+          db=json.load(open('database_quiz.json',encoding='utf-8')); qs=db['extra']
+          pairs=re.findall(r'"([^"]+)":"https://ialacolreg\.com/images/official-banks/it-patente-nautica/figura-(\d+)\.webp"',idx)
+          byid={k:v for k,v in pairs if re.fullmatch(r'[0-9a-f-]{36}',k)}
+          byopt={k:v for k,v in pairs if '|' in k}
+          p('byid',len(byid),'byopt',len(byopt))
+          # simulazione online: copia image, applica idfig, poi contatore n5
+          sim=[dict(q) for q in qs]
+          for q in sim:
+              if q['id'] in byid: q['image']='figura-'+byid[q['id']]
+          c=34; counter={}
+          for i,q in enumerate(sim):
+              if c<=59 and q.get('group')=='nautica' and q.get('topic')=='n5' and not q.get('image') and re.search(r'figura|due unità a vela|vento dallo stesso lato',q.get('text',''),re.I):
+                  q['image']=f'figura-{c}'; counter[i]=c; c+=1
+          p('COUNTER assegnate',len(counter),counter)
+          for i,n in counter.items(): p('COUNTERQ',n,i,qs[i]['id'],qs[i]['text'])
+          def key(q): return '|'.join(sorted(re.sub(r'\.$','',str(x).strip().lower()) for x in q.get('options',[])))
+          nau=[(i,q) for i,q in enumerate(qs) if str(q.get('topic','')).startswith('n')]
+          unc=[]
+          for i,q in nau:
+              if not re.search(r'\bfigura\b|\bFig\.',q['text'],re.I): continue
+              cov=[]
+              if sim[i].get('image'): cov.append('sim:'+str(sim[i]['image']))
+              if key(q) in byopt: cov.append('ansmap'+byopt[key(q)])
+              if 'linee trasversali' in q['text'].lower(): cov.append('opera1/2')
+              if not cov: unc.append((i,q))
+              p('FIGQ',q['topic'],i,cov or 'UNCOVERED',q['text'])
+          p('UNCOVERED online',len(unc),[(q['topic'],i,q['id']) for i,q in unc])
+          # simulazione offline build attuale: fig_by_id, fig_by_options, opera, image figura N, n5 testo figura X+33
+          off=[]
+          for i,q in nau:
+              if not re.search(r'\bfigura\b|\bFig\.',q['text'],re.I): continue
+              cov=[]
+              if q['id'] in byid: cov.append('byid'+byid[q['id']])
+              if key(q) in byopt: cov.append('byopt'+byopt[key(q)])
+              if 'linee trasversali' in q['text'].lower(): cov.append('opera')
+              if q.get('image'): cov.append('image:'+str(q['image']))
+              m=re.search(r'figura\s*(\d+)',q['text'],re.I)
+              if q['topic']=='n5' and m and 34<=int(m.group(1))+33<=59: cov.append('n5+33')
+              if not cov: off.append((i,q))
+          p('UNCOVERED offline attuale',len(off),collections.Counter(q['topic'] for _,q in off),[(q['topic'],i) for i,q in off])
           open('audit-nautica33.txt','w',encoding='utf-8').write('\n'.join(out))
-          print('ok')
+          print('ok',len(unc),len(off))
           PY
           git config user.name github-actions
           git config user.email github-actions@github.com
-          git add audit-nautica33.txt mit-page-*.png
-          git diff --cached --quiet || git commit -m "Pagine MIT fanali e domande scoperte"
+          git add audit-nautica33.txt
+          git diff --cached --quiet || git commit -m "Simulazione copertura online offline figure"
           git push
