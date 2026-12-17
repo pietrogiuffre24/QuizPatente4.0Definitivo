@@ -28,7 +28,7 @@ jobs:
           cp -r img dist/QuizPatente5.0-Portatili/img
           cp database_quiz.json dist/QuizPatente5.0-Portatili/database_quiz.json
           cp icon.svg dist/QuizPatente5.0-Portatili/icon.svg
-          python3 tools/build_offline.py
+          python3 tools/build_offline.py && python3 tools/verify_package.py
           sed -i 's/\\n/\n/g' dist/QuizPatente5.0-Portatili/LEGGIMI.txt
           echo "--- PACKAGE TREE TOP ---"
           find dist/QuizPatente5.0-Portatili -maxdepth 2 -type d | sort
