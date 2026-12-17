@@ -1,25 +1,29 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
 <rect width="512" height="512" rx="96" fill="#ffffff"/>
-<ellipse cx="256" cy="372" rx="200" ry="18" fill="#e5e7eb"/>
-<path d="M118 210 C104 150 150 104 256 102 C362 104 408 150 394 210 L428 238 C452 258 460 292 452 330 C446 356 430 368 404 368 L108 368 C82 368 66 356 60 330 C52 292 60 258 84 238 Z" fill="#008C45" stroke="#14532d" stroke-width="7" stroke-linejoin="round"/>
-<path d="M132 206 C126 158 166 126 256 124 C346 126 386 158 380 206 C340 192 172 192 132 206 Z" fill="#dff3ff" stroke="#14532d" stroke-width="6" stroke-linejoin="round"/>
-<path d="M256 124 L256 196" stroke="#14532d" stroke-width="5"/>
-<ellipse cx="82" cy="196" rx="34" ry="22" fill="#008C45" stroke="#14532d" stroke-width="6"/>
-<ellipse cx="430" cy="196" rx="34" ry="22" fill="#008C45" stroke="#14532d" stroke-width="6"/>
-<path d="M96 238 C120 224 152 224 176 238" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round"/>
-<path d="M336 238 C360 224 392 224 416 238" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round"/>
-<circle cx="136" cy="272" r="34" fill="#ffffff" stroke="#14532d" stroke-width="7"/>
-<circle cx="376" cy="272" r="34" fill="#ffffff" stroke="#14532d" stroke-width="7"/>
-<circle cx="136" cy="272" r="18" fill="#fef9c3" stroke="#9ca3af" stroke-width="4"/>
-<circle cx="376" cy="272" r="18" fill="#fef9c3" stroke="#9ca3af" stroke-width="4"/>
-<circle cx="136" cy="272" r="7" fill="#facc15"/><circle cx="376" cy="272" r="7" fill="#facc15"/>
-<path d="M176 258 C214 246 298 246 336 258" fill="none" stroke="#e5e7eb" stroke-width="8" stroke-linecap="round"/>
-<circle cx="256" cy="262" r="24" fill="#dc2626" stroke="#e5e7eb" stroke-width="6"/>
-<text x="256" y="270" text-anchor="middle" font-family="Arial,sans-serif" font-size="19" font-weight="900" fill="#ffffff">500</text>
-<path d="M164 326 C204 344 308 344 348 326 L338 352 C300 364 212 364 174 352 Z" fill="#14532d"/>
-<rect x="216" y="330" width="80" height="24" rx="6" fill="#ffffff" stroke="#14532d" stroke-width="4"/>
-<rect x="76" y="344" width="54" height="34" rx="14" fill="#111827"/>
-<rect x="382" y="344" width="54" height="34" rx="14" fill="#111827"/>
-<text x="256" y="438" text-anchor="middle" font-family="Arial,sans-serif" font-size="52" font-weight="900" fill="#14532d">Quiz Patente</text>
-<text x="256" y="492" text-anchor="middle" font-family="Arial,sans-serif" font-size="54" font-weight="900" fill="#dc2626">5.0</text>
+<g fill="none" stroke="#008C45" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M52 384 L462 384" stroke="#bbf7d0"/>
+<path d="M72 318 C58 282 66 246 96 228 C120 214 150 206 184 202 C196 150 232 118 292 112 C352 108 398 140 424 190 C446 214 458 252 452 296 C449 322 436 336 414 338 L398 338 A44 40 0 0 0 312 338 L196 338 A46 42 0 0 0 104 338 L88 338 C80 338 75 330 72 318 Z" fill="#f0fdf4"/>
+<path d="M196 200 C208 156 238 132 282 128 L286 200 Z" fill="#ffffff"/>
+<path d="M300 128 C344 130 380 154 402 196 L300 200 Z" fill="#ffffff"/>
+<path d="M184 202 C176 250 178 296 190 338"/>
+<path d="M96 228 C140 214 170 208 198 206"/>
+<path d="M300 212 L398 212 C406 252 404 296 396 332 L312 332 C304 292 300 252 300 212" stroke-width="6"/>
+<path d="M356 232 L386 232" stroke-width="7"/>
+<ellipse cx="292" cy="204" rx="24" ry="15" fill="#ffffff" stroke-width="6"/>
+<path d="M98 232 C118 220 146 220 164 232" stroke-width="7"/>
+<circle cx="130" cy="264" r="30" fill="#ffffff"/>
+<circle cx="130" cy="264" r="15" fill="#fef9c3" stroke-width="5"/>
+<circle cx="208" cy="254" r="19" fill="#ffffff" stroke-width="6"/>
+<circle cx="208" cy="254" r="8" fill="#fef9c3" stroke-width="4"/>
+<circle cx="164" cy="292" r="13" fill="#ffffff" stroke-width="6"/>
+<path d="M100 314 C138 328 184 328 218 312" stroke-width="7"/>
+<path d="M432 246 L448 254" stroke-width="7"/>
+<ellipse cx="150" cy="342" rx="43" ry="39" fill="#ffffff"/>
+<ellipse cx="355" cy="342" rx="43" ry="39" fill="#ffffff"/>
+<circle cx="150" cy="342" r="17" fill="#ffffff" stroke-width="6"/>
+<circle cx="355" cy="342" r="17" fill="#ffffff" stroke-width="6"/>
+<path d="M150 325 L150 359 M133 342 L167 342 M355 325 L355 359 M338 342 L372 342" stroke-width="5"/>
+</g>
+<text x="256" y="442" text-anchor="middle" font-family="Arial,sans-serif" font-size="52" font-weight="900" fill="#14532d">Quiz Patente</text>
+<text x="256" y="494" text-anchor="middle" font-family="Arial,sans-serif" font-size="54" font-weight="900" fill="#dc2626">5.0</text>
 </svg>
