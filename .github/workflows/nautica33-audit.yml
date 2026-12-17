@@ -6,56 +6,25 @@ on:
 permissions:
   contents: write
 jobs:
-  fix:
+  audit:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Figure Nautica esplicite verificate
+      - name: Formato link
         run: |
           python3 - <<'PY'
-          import re,json,hashlib,collections
-          db=json.load(open('database_quiz.json',encoding='utf-8')); qs=db['extra']
-          before=hashlib.sha256(open('database_quiz.json','rb').read()).hexdigest()
-          MAP={8963:19,9075:23,9097:27,9098:29,9139:34,9163:35,9171:36,9172:37,9173:38,9174:39,9175:40,9177:41,9178:42,9179:43,9180:44,9181:45,9182:46,9183:47,9184:48,9185:49,9187:50,9188:51,9189:52,9193:53,9194:54,9209:55,9210:56,9219:57,9225:58,9226:59}
+          import re
           out=[]
-          for i,n in MAP.items():
-              q=qs[i]; assert not q.get('image')
-              out.append(f"MAP {q['topic']} idx{i} figura{n} id{q['id']} ans{q['answer']} txt={q['text']} opt={q['options']} expl={str(q.get('explanation'))[:160]}")
-          assert 'figura 57' in qs[9219]['explanation'] and 'figura 59' in qs[9226]['explanation']
-          idx=open('index.html',encoding='utf-8').read()
-          pat=re.compile(r'var __c=34;qs\.forEach\(function\(q\)\{if\(__c<=59&&q\.group==="nautica"&&q\.topic==="n5"&&!q\.image&&/figura\|due unità a vela\|vento dallo stesso lato/i\.test\(q\.text\|\|""\)\)\{q\.image="https://ialacolreg\.com/images/official-banks/it-patente-nautica/figura-"\+\(__c\+\+\)\+"\.webp";\}\}\);')
-          idx,cnt=pat.subn('',idx); out.append(f'counter rimossi {cnt}'); assert cnt==2
-          pos=idx.find('qp-nautica-idfig'); assert pos>=0
-          out.append('CTX '+idx[pos:pos+300])
-          brace=idx.find('var M={',pos); assert brace>=0,idx[pos:pos+500]
-          entries=[]
-          for i,n in MAP.items():
-              uid=qs[i]['id']; assert uid not in idx[pos:pos+4000]
-              entries.append(f'"{uid}":"https://ialacolreg.com/images/official-banks/it-patente-nautica/figura-{n}.webp"')
-          ins=brace+len('var M={')
-          idx=idx[:ins]+','.join(entries)+','+idx[ins:]
-          open('index.html','w',encoding='utf-8').write(idx)
-          pairs=re.findall(r'"([^"]+)":"https://ialacolreg\.com/images/official-banks/it-patente-nautica/figura-(\d+)\.webp"',idx)
-          byid={k:v for k,v in pairs if re.fullmatch(r'[0-9a-f-]{36}',k)}
-          byopt={k:v for k,v in pairs if '|' in k}
-          def key(q): return '|'.join(sorted(re.sub(r'\.$','',str(x).strip().lower()) for x in q.get('options',[])))
-          unc=[]; covered=0
-          for i,q in enumerate(qs):
-              if not str(q.get('topic','')).startswith('n'): continue
-              if not re.search(r'\bfigura\b|\bFig\.',q['text'],re.I): continue
-              cov=q.get('image') or byid.get(q['id']) or byopt.get(key(q)) or ('opera' if 'linee trasversali' in q['text'].lower() else None)
-              if cov: covered+=1
-              else: unc.append((q['topic'],i,q['id']))
-          out.append(f'FIGURA coperte {covered} scoperte {len(unc)} {unc}')
-          out.append(f"contatore {'__c=34' in idx} db invariato {before==hashlib.sha256(open('database_quiz.json','rb').read()).hexdigest()}")
-          nau=[q for q in qs if str(q.get('topic','')).startswith('n')]
-          out.append(f"nautica {len(nau)} {collections.Counter(q['topic'] for q in nau)} extra {len(qs)}")
-          allids={q['id'] for q in qs}; out.append(f"orfani {[(k,v) for k,v in byid.items() if k not in allids]}")
+          for f in ['admin.html','index.html']:
+              t=open(f,encoding='utf-8',errors='ignore').read()
+              for pat in [r'URLSearchParams',r'location\.search',r'copyLink',r'\?a=',r'\?u=',r'token',r'personale']:
+                  for m in list(re.finditer(pat,t))[:8]:
+                      out.append(f"{f} {pat} {t[max(0,m.start()-250):m.start()+350].replace(chr(10),' ')}")
           open('audit-nautica33.txt','w',encoding='utf-8').write('\n'.join(out))
-          print('\n'.join(out[-5:])); assert not unc
+          print(len(out))
           PY
           git config user.name github-actions
           git config user.email github-actions@github.com
-          git add index.html audit-nautica33.txt
-          git diff --cached --quiet || git commit -m "Figure Nautica 19 23 27 29 34-59 esplicite, via contatore errato"
+          git add audit-nautica33.txt
+          git diff --cached --quiet || git commit -m "Formato link allievo"
           git push
