@@ -1,28 +1,126 @@
-8963 n3 8c94601d-5a58-4bd7-b2d9-0e01a30b37c2 ans=1 txt=Un uomo cade in mare di prora lato dritto, da una imbarcazione che procede a motore, quale delle tre manovre in figura a fianco è corretta? opt=['la manovra in figura A.', 'la manovra in figura B.', 'la manovra in figura C.'] expl=La manovra corretta prevede di accostare subito a dritta (lato della caduta) per allontanare la poppa e l'elica dal naufrago e invertire la rotta.
-9075 n4 db9f3faf-fb36-4ff2-931c-c043d20e8043 ans=1 txt=Qual è la posizione corretta per l'ancoraggio nella rada affollata riportata in figura? opt=['quella della barca A, perché più esterna alle altre unità.', 'quella della barca B, perché ha spazio per la ruota.', 'quella della barca C, perché è la più lontana dalle altre unità.'] expl=La posizione B dispone dello spazio circolare necessario per ruotare attorno all'ancora senza entrare nel raggio di giro delle unità vicine.
-9097 n4 4cb3a6de-a78b-4dfa-af00-a84fd505b192 ans=1 txt=Nella situazione rappresentata dalla figura a fianco, quale cima di poppa va assicurata per prima? opt=['quella sulla bitta B.', 'quella sulla bitta A.', 'è indifferente.'] expl=In fase di ormeggio si fissa per prima la cima sopravento (bitta A) per impedire che il vento faccia scarrocciare la poppa.
-9098 n4 83c6b9b3-53cd-40c4-ad05-98ca60d3c85d ans=0 txt=Nella situazione rappresentata dalla figura a fianco, quale cima di poppa va liberata per prima volendo lasciare la banchina? opt=['quella sulla bitta B.', 'quella sulla bitta A.', 'è indifferente.'] expl=In fase di disormeggio si molla per prima la cima sottovento (bitta B), mantenendo per ultima quella sopravento per controllare la barca.
-9139 n5 02b6780e-7e33-4af3-90ba-d58f859bfc43 ans=0 txt=Siamo in navigazione diurna a bordo della nostra imbarcazione quando rileviamo un'unità che presenta un cono disposto come in figura a fianco: cosa indica questo segnale? opt=["un'unità che procede contemporaneamente a vela e a motore.", "un'unità da diporto intenta alla pesca sportiva.", "un'unità che non governa, con abbrivio."] expl=Un cono nero con il vertice rivolto verso il basso indica di giorno un'unità a vela che procede contemporaneamente anche a motore.
-9163 n5 5deab329-bc26-4157-9727-326f7224a781 ans=0 txt=I fanali rappresentati in figura a fianco indicano una nave: opt=["da pesca di lunghezza uguale o superiore a 50 metri, che è intenta alla pesca a strascico, che dirige a sinistra dell'osservatore.", "da pesca, di lunghezza inferiore a 50 metri, che è intenta alla pesca non a strascico che dirige a dritta dell'osservatore.", "a motore che sta mostrando il fianco di dritta e che sta dirigendo a sinistra dell'osservatore."] expl=Fanale verde sopra bianco (pesca a strascico), luce bianca più alta a poppavia (>= 50 m) e fanale rosso laterale (fianco sinistro, quindi dirige verso sinistra).
-9171 n5 40fae299-9458-4e31-8e8b-e0b08e45d3f0 ans=2 txt=Il fanale rappresentato in figura a fianco indica un'unità: opt=["intenta alla pesca non a strascico, i cui attrezzi si estendono fuoribordo per meno di 150 metri, che dirige verso l'osservatore.", "intenta alla pesca a strascico, i cui attrezzi si estendono fuoribordo per più di 150 metri, che dirige verso l'osservatore.", "intenta alla pesca non a strascico, i cui attrezzi si estendono fuoribordo per più di 150 metri, che dirige verso l'osservatore."] expl=Rosso sopra bianco indica pesca non a strascico; la luce bianca a lato indica attrezzi estesi oltre 150 m; entrambi i fanali laterali (rosso e verde) indicano che dirige verso l'osservatore.
-9172 n5 faa5dd46-e490-45bf-997c-99e49caf7826 ans=0 txt=Il fanale rappresentato in figura a fianco indica un'unità: opt=["di lunghezza inferiore a 50 metri, intenta alla pesca a strascico, che dirige verso l'osservatore.", "di lunghezza inferiore a 50 metri, intenta alla pesca non a strascico, che dirige verso l'osservatore.", "a vela con i fanali facoltativi d'albero che dirige verso l'osservatore."] expl=Fanale verde sopra bianco (pesca a strascico), assenza della seconda luce bianca (< 50 m) e vista simultanea dei fanali rosso e verde (prora verso l'osservatore).
-9173 n5 6c9a7a12-9cce-413a-9491-731e31bac99d ans=1 txt=I fanali rappresentati in figura a fianco indicano un'unità: opt=['a motore di lunghezza uguale o superiore a 50 metri che mostra la dritta.', 'a motore di lunghezza inferiore a 50 metri che mostra la dritta.', 'a vela che mostra la dritta.'] expl=Un solo fanale bianco di testa d'albero (lunghezza < 50 m) e fanale verde laterale (fianco di dritta).
-9174 n5 57d0c499-e70e-49ef-a21c-77a895b67935 ans=2 txt=I fanali rappresentati in figura a fianco indicano un'unità: opt=['a motore, di lunghezza inferiore a 50 metri, che mostra la prora.', 'a vela, che mostra la prora.', 'a motore, di lunghezza inferiore a 20 metri, che mostra la prora.'] expl=Fanale bianco di testa d'albero sopra il fanale combinato rosso/verde (ammesso per unità a motore di lunghezza inferiore a 20 m viste di prora).
-9175 n5 bb99cfec-1d4a-4325-b86f-e648a41597d2 ans=2 txt=I fanali rappresentati in figura a fianco indicano una imbarcazione: opt=['a propulsione meccanica, con fanali facoltativi.', 'condizionata dalla propria immersione.', 'a vela con fanali facoltativi, che mostra la poppa.'] expl=Due fanali rosso sopra verde in testa d'albero (fanali facoltativi delle barche a vela) e fanale bianco di coronamento (vista di poppa).
-9177 n5 71d19922-7ff3-4dfc-9b66-1cba8e89b4e9 ans=2 txt=Il fanale rappresentato in figura a fianco indica una: opt=['nave da pesca non a strascico, senza abbrivio in attesa sul punto.', 'nave pilota, senza abbrivio.', 'nave a vela che mostra la sinistra.'] expl=Un solo fanale rosso visibile (senza luci bianche di testa d'albero o di pesca) identifica un'unità a vela vista sul fianco sinistro.
-9178 n5 19ed9af9-96c9-416d-a21f-5cdb1709f84b ans=1 txt=I fanali rappresentati in figura a fianco indicano una: opt=['nave da pesca a strascico, senza abbrivio.', 'nave da pesca non a strascico, senza abbrivio.', 'nave pilota, senza abbrivio.'] expl=Due fanali visibili a 360° rosso sopra bianco senza fanali laterali accesi indicano un peschereccio non a strascico fermo senza abbrivio.
-9179 n5 c1af82e2-6ef1-4a99-a375-3f66e74151cd ans=0 txt=I fanali rappresentati in figura a fianco indicano una: opt=['nave da pesca non a strascico, con abbrivio, vista sul suo lato dritto.', 'unità navale pilota in navigazione che mostra il suo lato dritto.', 'nave da pesca non a strascico, con abbrivio, avente un attrezzo esterno che si estende orizzontalmente fuoribordo per una distanza superiore a 150 metri.'] expl=Fanali rosso sopra bianco (pesca non a strascico) più il fanale laterale verde (unità con abbrivio vista sul lato dritto).
-9180 n5 8536b990-1fd0-4dec-8d5a-490db62051e6 ans=2 txt=I fanali rappresentati in figura a fianco indicano: opt=["un peschereccio, intento alla pesca a strascico, con le reti fuoribordo per meno di 150 metri e che dirige a dritta dell'osservatore.", "un peschereccio, intento alla pesca non a strascico, con le reti fuoribordo per meno di 150 metri e che dirige a dritta dell'osservatore.", "un peschereccio, intento alla pesca non a strascico, con le reti fuoribordo per più di 150 metri e che dirige a dritta dell'osservatore."] expl=Rosso sopra bianco (pesca non a strascico), fanale bianco spostato a lato (attrezzi oltre 150 m) e fanale verde (fianco dritto, dirige a dritta).
-9181 n5 1677a994-ff2e-4a66-8d54-8c037e8fdb48 ans=2 txt=Il fanale rappresentato in figura a fianco indica: opt=["un'unità a motore che mostra la dritta.", "un'unità da pesca a strascico senza abbrivio.", "un'unità a vela che mostra la dritta."] expl=Il solo fanale verde visibile senza luce bianca di testa d'albero identifica un'unità a vela vista sul lato di dritta.
-9182 n5 bb950eb4-abbb-4717-acd1-ba1011a79716 ans=1 txt=I fanali rappresentati in figura a fianco indicano una nave: opt=['rimorchiata che mostra la sinistra.', 'da pesca a strascico, che mostra la sinistra.', 'a vela, con fanali ripetitori, che mostra la sinistra.'] expl=Fanale verde sopra bianco (pesca a strascico) con fanale rosso laterale (unità con abbrivio vista sul lato sinistro).
-9183 n5 8df52780-2a32-4834-acff-ec5fe0ce6506 ans=2 txt=Il segnale diurno rappresentato in figura a fianco indica: opt=['una nave condizionata dalla propria immersione.', 'una nave con manovrabilità limitata, con un lato ostruito.', 'una nave da pesca che opera con attrezzi non a strascico estesi fuori bordo per più di 150 metri.'] expl=Il bicono nero (pesca) affiancato da un cono con il vertice verso l'alto indica la direzione in cui l'attrezzo da pesca si estende per più di 150 metri.
-9184 n5 1d00858f-47a0-4f1b-b853-4406baa74997 ans=1 txt=Il segnale diurno rappresentato in figura a fianco indica: opt=['una unità incagliata.', 'una unità alla fonda.', 'una unità che non governa.'] expl=Un singolo pallone nero a proravia è il segnale diurno che identifica una nave all'ancora.
-9185 n5 2f845825-1a70-46a9-bf92-19165822a42a ans=2 txt=Il segnale diurno rappresentato in figura a fianco indica: opt=['una unità incagliata.', 'una unità alla fonda.', "un'unità a vela che naviga anche a motore."] expl=Il cono nero con la punta rivolta verso il basso è il segnale diurno obbligatorio per le unità a vela che procedono anche con propulsione meccanica.
-9187 n5 ddd0d24c-3ea9-4603-add6-a319c38c1951 ans=0 txt=Quella mostrata in figura: opt=['è una unità alla fonda di lunghezza inferiore a 50 metri.', "un'unità a propulsione meccanica di lunghezza inferiore a 50 metri in navigazione.", "un'unità alla fonda di lunghezza superiore a 50 metri."] expl=Un unico fanale bianco visibile a 360° (senza fanali laterali né di coronamento) indica un'unità all'ancora di lunghezza inferiore a 50 metri.
-9188 n5 2732ee7c-bb0e-4807-96d7-8ad23ca43679 ans=2 txt=Nella figura, di quale unità si tratta? opt=['nave con pilota a bordo, vista di prora.', "un'unita navale da pesca intenta allo strascico vista di prua.", "un'unità a vela in navigazione, di lunghezza inferiore a 20 metri, vista di prua."] expl=Il fanale combinato rosso a sinistra e verde a dritta senza luci bianche superiori identifica un'unità a vela di lunghezza < 20 m vista di prora.
-9189 n5 77548e40-a7c7-4b1c-965c-07ec3d39ac31 ans=0 txt=Nella figura, di quale unità si tratta? opt=["un'unità a vela in navigazione, di lunghezza pari o superiore a 20 metri, vista di prua.", "un'unità a motore in navigazione, di lunghezza pari o superiore a 50 metri, vista di prua.", "un'unità a motore in navigazione, di lunghezza inferiore a 50 metri, vista di prua."] expl=I due fanali laterali distinti (rosso e verde) senza alcun fanale bianco di testa d'albero indicano un'unità a vela (>= 20 m) vista esattamente di prora.
-9193 n5 67c746ca-9fe4-4bff-8da6-0054b4c97dc7 ans=2 txt=I fanali rappresentati in figura a fianco indicano una nave: opt=["da pesca di lunghezza uguale o superiore a 50 metri, che è intenta alla pesca a strascico, che dirige a sinistra dell'osservatore.", "da pesca, di lunghezza inferiore a 50 metri, che è intenta alla pesca non a strascico che dirige a dritta dell'osservatore.", "a motore, di lunghezza uguale o superiore a 50 metri, che sta dirigendo a sinistra dell'osservatore."] expl=I due fanali bianchi di testa d'albero (quello poppiero più alto) insieme al fanale laterale rosso indicano una nave a propulsione meccanica di lunghezza pari o superiore a 50 metri vista sul lato sin
-9194 n5 65383033-7326-4e9e-93c1-0a154782fa5d ans=0 txt=Due unità a propulsione meccanica che stanno navigando, come da figura a fianco, in situazione di rotte opposte con rischio di abbordaggio, in che modo si devono comportare? opt=['ciascuna di esse accosta a dritta.', 'l’unità di sinistra accosta a dritta, cedendo il passo all’altra nave.', 'accostano dallo stesso lato per compiere un giro intero e ritornare sulla propria rotta.'] expl=Per la regola 14 della COLREG, quando due navi a propulsione meccanica procedono su rotte direttamente opposte o quasi opposte con rischio di abbordaggio, ciascuna deve accostare a dritta in modo da p
-9219 n5 3d91e172-c4f0-4323-9f5e-53e0d3232bd3 ans=0 txt=In figura a fianco sono rappresentate due unità da diporto propulse a motore: quale delle due ha il dovere di manovrare? opt=["l'unità A accosta a dritta e passa a poppa della B.", "l'unita B accosta a dritta e passa a poppa della A.", 'accostano a dritta entrambe.'] expl=Nella figura 57 l'unità A rileva l'unità B sulla propria dritta: deve quindi accostare a dritta per passare a poppa di B.
-9225 n5 0e9f1fa0-5561-48cb-9b36-acf61c53fab5 ans=1 txt=Quale, tra due unità a vela A e B in figura, le cui rotte si incrociano, ha il diritto di precedenza considerando che l'unità A espone un cono nero con il vertice rivolto verso il basso? opt=["l'unità A perché ha le mura a dritta e si trova a dritta dell'unità B.", "l'unità B.", "l'unità A, se proviene da dritta."] expl=Il cono nero con il vertice in basso indica che l'unità A procede a vela e contemporaneamente a motore, quindi è considerata a propulsione meccanica e deve dare la precedenza all'unità a vela B.
-9226 n5 a6a3c61c-5fad-4cd4-a658-55df3762941c ans=0 txt=Quale, tra due unità a vela A e B in figura, le cui rotte si incrociano, ha il diritto di precedenza? opt=["l'unità A.", "l'unità B, perchè ha il vento sulla sinistra.", "l'unità B, perché è mure a dritta."] expl=Nella figura 59 l'unità A naviga con mure a dritta (riceve il vento sul lato dritto), mentre B ha mure a sinistra: A ha quindi diritto di precedenza.
+index.html bytes 1475784 qp-nautica-idfig 1 qp-nautica-figure 2 counter34 2 ialacolreg 44
+xp/index.html bytes 22677 qp-nautica-idfig 0 qp-nautica-figure 0 counter34 0 ialacolreg 0
+tools/build_offline.py bytes 10351 qp-nautica-idfig 0 qp-nautica-figure 0 counter34 0 ialacolreg 2
+byid 23 byopt 7
+COUNTER assegnate 26 {9139: 34, 9163: 35, 9171: 36, 9172: 37, 9173: 38, 9174: 39, 9175: 40, 9177: 41, 9178: 42, 9179: 43, 9180: 44, 9181: 45, 9182: 46, 9183: 47, 9184: 48, 9185: 49, 9187: 50, 9188: 51, 9189: 52, 9193: 53, 9194: 54, 9200: 55, 9201: 56, 9209: 57, 9210: 58, 9219: 59}
+COUNTERQ 34 9139 02b6780e-7e33-4af3-90ba-d58f859bfc43 Siamo in navigazione diurna a bordo della nostra imbarcazione quando rileviamo un'unità che presenta un cono disposto come in figura a fianco: cosa indica questo segnale?
+COUNTERQ 35 9163 5deab329-bc26-4157-9727-326f7224a781 I fanali rappresentati in figura a fianco indicano una nave:
+COUNTERQ 36 9171 40fae299-9458-4e31-8e8b-e0b08e45d3f0 Il fanale rappresentato in figura a fianco indica un'unità:
+COUNTERQ 37 9172 faa5dd46-e490-45bf-997c-99e49caf7826 Il fanale rappresentato in figura a fianco indica un'unità:
+COUNTERQ 38 9173 6c9a7a12-9cce-413a-9491-731e31bac99d I fanali rappresentati in figura a fianco indicano un'unità:
+COUNTERQ 39 9174 57d0c499-e70e-49ef-a21c-77a895b67935 I fanali rappresentati in figura a fianco indicano un'unità:
+COUNTERQ 40 9175 bb99cfec-1d4a-4325-b86f-e648a41597d2 I fanali rappresentati in figura a fianco indicano una imbarcazione:
+COUNTERQ 41 9177 71d19922-7ff3-4dfc-9b66-1cba8e89b4e9 Il fanale rappresentato in figura a fianco indica una:
+COUNTERQ 42 9178 19ed9af9-96c9-416d-a21f-5cdb1709f84b I fanali rappresentati in figura a fianco indicano una:
+COUNTERQ 43 9179 c1af82e2-6ef1-4a99-a375-3f66e74151cd I fanali rappresentati in figura a fianco indicano una:
+COUNTERQ 44 9180 8536b990-1fd0-4dec-8d5a-490db62051e6 I fanali rappresentati in figura a fianco indicano:
+COUNTERQ 45 9181 1677a994-ff2e-4a66-8d54-8c037e8fdb48 Il fanale rappresentato in figura a fianco indica:
+COUNTERQ 46 9182 bb950eb4-abbb-4717-acd1-ba1011a79716 I fanali rappresentati in figura a fianco indicano una nave:
+COUNTERQ 47 9183 8df52780-2a32-4834-acff-ec5fe0ce6506 Il segnale diurno rappresentato in figura a fianco indica:
+COUNTERQ 48 9184 1d00858f-47a0-4f1b-b853-4406baa74997 Il segnale diurno rappresentato in figura a fianco indica:
+COUNTERQ 49 9185 2f845825-1a70-46a9-bf92-19165822a42a Il segnale diurno rappresentato in figura a fianco indica:
+COUNTERQ 50 9187 ddd0d24c-3ea9-4603-add6-a319c38c1951 Quella mostrata in figura:
+COUNTERQ 51 9188 2732ee7c-bb0e-4807-96d7-8ad23ca43679 Nella figura, di quale unità si tratta?
+COUNTERQ 52 9189 77548e40-a7c7-4b1c-965c-07ec3d39ac31 Nella figura, di quale unità si tratta?
+COUNTERQ 53 9193 67c746ca-9fe4-4bff-8da6-0054b4c97dc7 I fanali rappresentati in figura a fianco indicano una nave:
+COUNTERQ 54 9194 65383033-7326-4e9e-93c1-0a154782fa5d Due unità a propulsione meccanica che stanno navigando, come da figura a fianco, in situazione di rotte opposte con rischio di abbordaggio, in che modo si devono comportare?
+COUNTERQ 55 9200 879c6c87-0f3a-421d-8bf7-7533a2657c31 Quando due unità a vela si avvicinano una all'altra prendendo il vento da lati diversi, così da correre il rischio di una collisione:
+COUNTERQ 56 9201 2634b380-5e44-4a9a-8f51-19d86beb3eb2 Quando due unità navali a vela si avvicinano una all'altra prendendo il vento dallo stesso lato, così da correre il rischio di una collisione:
+COUNTERQ 57 9209 d61af731-654c-4720-b2a7-4dedf7d4e89f Quale delle due unità a vela è tenuta a lasciare libera la rotta all'altra?
+COUNTERQ 58 9210 721e7965-3716-47f3-b02a-fde9f425142f Prendendo il vento dallo stesso lato, quale delle due unità a vela è tenuta ha lasciare libera rotta all'altra?
+COUNTERQ 59 9219 3d91e172-c4f0-4323-9f5e-53e0d3232bd3 In figura a fianco sono rappresentate due unità da diporto propulse a motore: quale delle due ha il dovere di manovrare?
+FIGQ n1 8554 ['opera1/2'] Con riferimento alla figura, quale porzione dello scafo è indicata dalle linee trasversali?
+FIGQ n1 8555 ['opera1/2'] Con riferimento al disegno rappresentato in figura, quale porzione dello scafo è indicata dalle linee trasversali?
+FIGQ n1 8564 ['ansmap3'] La freccia verso l'unità rappresentata in figura a fianco indica il:
+FIGQ n1 8565 ['ansmap4'] La freccia verso l'unità rappresentata in figura a fianco indica il:
+FIGQ n1 8568 ['ansmap5'] La freccia verso l'unità rappresentata in figura a fianco indica il:
+FIGQ n1 8569 ['ansmap6'] La freccia verso l'unità rappresentata in figura a fianco indica il:
+FIGQ n1 8602 ['ansmap7'] La freccia verso l'unità rappresentata in figura a fianco indica il:
+FIGQ n1 8603 ['ansmap8'] Le frecce in figura indicano:
+FIGQ n1 8604 ['ansmap9'] Le frecce in figura indicano:
+FIGQ n4 8703 ['sim:figura-20'] Salvo le ordinanze locali, di norma quale delle due imbarcazioni in figura a lato ha il diritto di precedenza?
+FIGQ n4 8729 ['sim:figura-21'] La bandiera A (Alfa) in figura a fianco, prescritta dal Codice Internazionale dei Segnali, è esposta da un'unità per indicare che:
+FIGQ n2 8919 ['sim:figura-10'] Quale parte del motore fuoribordo in figura indicano le frecce?
+FIGQ n2 8920 ['sim:figura-11'] Quale parte del motore fuoribordo in figura indica le freccia?
+FIGQ n2 8921 ['sim:figura-12'] Quale parte del motore fuoribordo in figura indica le freccia?
+FIGQ n3 8963 UNCOVERED Un uomo cade in mare di prora lato dritto, da una imbarcazione che procede a motore, quale delle tre manovre in figura a fianco è corretta?
+FIGQ n4 9075 UNCOVERED Qual è la posizione corretta per l'ancoraggio nella rada affollata riportata in figura?
+FIGQ n4 9083 ['sim:figura-24'] Mi accingo ad ancorare e osservo la situazione rappresentata in figura, ne deduco:
+FIGQ n4 9084 ['sim:figura-24'] Mi accingo ad ancorare e osservo la situazione rappresentata in figura, ne deduco.
+FIGQ n4 9093 ['sim:figura-25'] In figura a fianco è indicata un'unità all'ormeggio "all'inglese", come sono denominati i cavi di ormeggio indicati dalle frecce?
+FIGQ n4 9097 UNCOVERED Nella situazione rappresentata dalla figura a fianco, quale cima di poppa va assicurata per prima?
+FIGQ n4 9098 UNCOVERED Nella situazione rappresentata dalla figura a fianco, quale cima di poppa va liberata per prima volendo lasciare la banchina?
+FIGQ n5 9139 ['sim:figura-34'] Siamo in navigazione diurna a bordo della nostra imbarcazione quando rileviamo un'unità che presenta un cono disposto come in figura a fianco: cosa indica questo segnale?
+FIGQ n5 9163 ['sim:figura-35'] I fanali rappresentati in figura a fianco indicano una nave:
+FIGQ n5 9171 ['sim:figura-36'] Il fanale rappresentato in figura a fianco indica un'unità:
+FIGQ n5 9172 ['sim:figura-37'] Il fanale rappresentato in figura a fianco indica un'unità:
+FIGQ n5 9173 ['sim:figura-38'] I fanali rappresentati in figura a fianco indicano un'unità:
+FIGQ n5 9174 ['sim:figura-39'] I fanali rappresentati in figura a fianco indicano un'unità:
+FIGQ n5 9175 ['sim:figura-40'] I fanali rappresentati in figura a fianco indicano una imbarcazione:
+FIGQ n5 9177 ['sim:figura-41'] Il fanale rappresentato in figura a fianco indica una:
+FIGQ n5 9178 ['sim:figura-42'] I fanali rappresentati in figura a fianco indicano una:
+FIGQ n5 9179 ['sim:figura-43'] I fanali rappresentati in figura a fianco indicano una:
+FIGQ n5 9180 ['sim:figura-44'] I fanali rappresentati in figura a fianco indicano:
+FIGQ n5 9181 ['sim:figura-45'] Il fanale rappresentato in figura a fianco indica:
+FIGQ n5 9182 ['sim:figura-46'] I fanali rappresentati in figura a fianco indicano una nave:
+FIGQ n5 9183 ['sim:figura-47'] Il segnale diurno rappresentato in figura a fianco indica:
+FIGQ n5 9184 ['sim:figura-48'] Il segnale diurno rappresentato in figura a fianco indica:
+FIGQ n5 9185 ['sim:figura-49'] Il segnale diurno rappresentato in figura a fianco indica:
+FIGQ n5 9187 ['sim:figura-50'] Quella mostrata in figura:
+FIGQ n5 9188 ['sim:figura-51'] Nella figura, di quale unità si tratta?
+FIGQ n5 9189 ['sim:figura-52'] Nella figura, di quale unità si tratta?
+FIGQ n5 9193 ['sim:figura-53'] I fanali rappresentati in figura a fianco indicano una nave:
+FIGQ n5 9194 ['sim:figura-54'] Due unità a propulsione meccanica che stanno navigando, come da figura a fianco, in situazione di rotte opposte con rischio di abbordaggio, in che modo si devono comportare?
+FIGQ n5 9219 ['sim:figura-59'] In figura a fianco sono rappresentate due unità da diporto propulse a motore: quale delle due ha il dovere di manovrare?
+FIGQ n5 9225 UNCOVERED Quale, tra due unità a vela A e B in figura, le cui rotte si incrociano, ha il diritto di precedenza considerando che l'unità A espone un cono nero con il vertice rivolto verso il basso?
+FIGQ n5 9226 UNCOVERED Quale, tra due unità a vela A e B in figura, le cui rotte si incrociano, ha il diritto di precedenza?
+FIGQ n5 9272 ['sim:figura 64'] Cosa indica il segnale marittimo rappresentato in figura?
+FIGQ n5 9273 ['sim:figura 65'] Di che colore è il corpo del segnale marittimo riportato sulla carta nautica e rappresentato in figura?
+FIGQ n5 9274 ['sim:figura 66'] Cosa indica il segnale marittimo rappresentato in figura?
+FIGQ n5 9275 ['sim:figura 67'] Cosa indica il segnale marittimo rappresentato in figura?
+FIGQ n5 9276 ['sim:figura 67'] Di che colore è il corpo del segnale marittimo rappresentato in figura?
+FIGQ n5 9277 ['sim:figura 67'] Cosa indica la caratteristica del segnale marittimo rappresentato in figura?
+FIGQ n5 9278 ['sim:figura 68'] Cosa indica il segnale marittimo rappresentato in figura?
+FIGQ n5 9279 ['sim:figura 68'] Di che colore è il corpo del segnale marittimo rappresentato in figura?
+FIGQ n5 9280 ['sim:figura 68'] Cosa indica la caratteristica del segnale marittimo rappresentato in figura?
+FIGQ n5 9281 ['sim:figura 69'] Cosa indica il segnale marittimo rappresentato in figura?
+FIGQ n5 9282 ['sim:figura 69'] Con riferimento allo stralcio di carta nautica Q11, di che colore è la luce del segnale marittimo rappresentato in figura?
+FIGQ n5 9283 ['sim:figura 69'] Cosa indica la caratteristica del segnale marittimo rappresentato in figura?
+FIGQ n5 9290 ['sim:figura 70'] Il segnale AISM - IALA regione A, in figura, è un segnale:
+FIGQ n5 9297 ['sim:figura 71'] Il segnale AISM - IALA regione A, in figura, è un segnale:
+FIGQ n5 9309 ['sim:figura 72'] Il segnale AISM - IALA regione A, in figura, è un segnale:
+FIGQ n5 9311 ['sim:img/nautica/figura_73.png'] Il segnale AISM - IALA regione A, in figura, è un segnale:
+FIGQ n5 9312 ['sim:img/nautica/figura_74.png'] Il segnale AISM - IALA regione A, in figura, è un segnale:
+FIGQ n5 9335 ['sim:img/nautica/figura_75.png'] Qual è il settore di visibilità di un faro come in figura a fianco?
+FIGQ n5 9356 ['sim:img/nautica/figura_78.png'] Cosa indica il segnale marittimo rappresentato in figura, posto in prossimità (S) del porto di Piombino?
+FIGQ n5 9357 ['sim:img/nautica/figura_78.png'] Di che colore è il corpo del segnale marittimo rappresentato in figura, posto in prossimità (S) del porto di Piombino?
+FIGQ n5 9358 ['sim:img/nautica/figura_78.png'] Cosa indica la caratteristica del segnale marittimo rappresentato in figura, posto a Sud del porto di Piombino?
+FIGQ n5 9360 ['sim:img/nautica/figura_79.png'] Cosa indica il miraglio del segnale marittimo rappresentato in figura, posto in prossimità (NE) delle Isole dei Poveri?
+FIGQ n5 9362 ['sim:img/nautica/figura_80.png'] Di che colore è il corpo del segnale marittimo rappresentato in figura, posto in prossimità (N) di P.ta della Volpe?
+FIGQ n5 9363 ['sim:img/nautica/figura_80.png'] Cosa indica la caratteristica del segnale marittimo rappresentato in figura?
+FIGQ n5 9364 ['sim:img/nautica/figura_81.png'] Cosa indica il segnale marittimo rappresentato in figura, posto in prossimità (SW) dell'isola Mortorio?
+FIGQ n5 9365 ['sim:img/nautica/figura_81.png'] Cosa indica il miraglio del segnale marittimo rappresentato in figura, posto in prossimità (SW) dell'Isola Mortorio?
+FIGQ n5 9366 ['sim:img/nautica/figura_82.png'] Cosa indica il segnale marittimo rappresentato in figura?
+FIGQ n5 9367 ['sim:img/nautica/figura_83.png'] Cosa indica il segnale marittimo rappresentato in figura?
+FIGQ n5 9368 ['sim:img/nautica/figura_84.png'] Navigazione fluviale; il segnale rappresentato in figura a fianco indica:
+FIGQ n5 9373 ['sim:img/nautica/figura_85.png'] Navigazione fluviale; il segnale rappresentato in figura a fianco:
+FIGQ n5 9374 ['sim:img/nautica/figura_86.png'] Navigazione fluviale; il segnale rappresentato in figura a fianco:
+FIGQ n5 9375 ['sim:img/nautica/figura_87.png'] Navigazione fluviale; il segnale rappresentato in figura a fianco indica:
+FIGQ n6 9408 ['sim:img/nautica/figura_88.png'] Che tipo di fronte è rappresentato in figura?
+FIGQ n6 9409 ['sim:img/nautica/figura_89.png'] Che tipo di fronte è rappresentato in figura?
+FIGQ n6 9410 ['sim:img/nautica/figura_90.png'] Che tipo di fronte è rappresentato in figura?
+FIGQ n6 9411 ['sim:img/nautica/figura_91.png'] Che tipo di fronte è rappresentato in figura?
+FIGQ n7 9580 ['sim:img/nautica/figura_92.png'] Il simbolo in figura a fianco, riportato sulla carta nautica, indica:
+FIGQ n7 9581 ['sim:img/nautica/figura_93.png'] Il simbolo in figura, riportato sulla carta nautica, indica:
+FIGQ n7 9582 ['sim:img/nautica/figura_94.png'] Il simbolo in figura, riportato sulla carta nautica, indica:
+FIGQ n7 9583 ['sim:img/nautica/figura_95.png'] Il simbolo in figura a fianco, riportato sulla carta nautica, è prescritto per indicare la presenza di un cavo:
+FIGQ n7 9585 ['sim:img/nautica/figura_96.png'] Il simbolo in figura a fianco indica la presenza di una zona dove:
+FIGQ n7 9590 ['sim:img/nautica/figura_97.png'] Il simbolo rappresentato in figura indica:
+FIGQ n7 9591 ['sim:img/nautica/figura_98.png'] Il simbolo rappresentato in figura indica:
+FIGQ n7 9592 ['sim:img/nautica/figura_99.png'] Il simbolo rappresentato in figura indica:
+FIGQ n7 9593 ['sim:img/nautica/figura_100.png'] Il simbolo rappresentato in figura indica:
+FIGQ n7 9594 ['sim:img/nautica/figura_101.png'] Il simbolo rappresentato in figura indica:
+FIGQ n4 10130 ['sim:img/nautica/figura_102.png'] Quello rappresentato in figura è un paranco con un rapporto 6:1
+FIGQ n4 10131 ['sim:img/nautica/figura_103.png'] Quello rappresentato in figura è un paranco doppio con il rapporto più favorevole, il cosiddetto "fino" di 8:1.
+UNCOVERED online 6 [('n3', 8963, '8c94601d-5a58-4bd7-b2d9-0e01a30b37c2'), ('n4', 9075, 'db9f3faf-fb36-4ff2-931c-c043d20e8043'), ('n4', 9097, '4cb3a6de-a78b-4dfa-af00-a84fd505b192'), ('n4', 9098, '83c6b9b3-53cd-40c4-ad05-98ca60d3c85d'), ('n5', 9225, '0e9f1fa0-5561-48cb-9b36-acf61c53fab5'), ('n5', 9226, 'a6a3c61c-5fad-4cd4-a658-55df3762941c')]
+UNCOVERED offline attuale 28 Counter({'n5': 24, 'n4': 3, 'n3': 1}) [('n3', 8963), ('n4', 9075), ('n4', 9097), ('n4', 9098), ('n5', 9139), ('n5', 9163), ('n5', 9171), ('n5', 9172), ('n5', 9173), ('n5', 9174), ('n5', 9175), ('n5', 9177), ('n5', 9178), ('n5', 9179), ('n5', 9180), ('n5', 9181), ('n5', 9182), ('n5', 9183), ('n5', 9184), ('n5', 9185), ('n5', 9187), ('n5', 9188), ('n5', 9189), ('n5', 9193), ('n5', 9194), ('n5', 9219), ('n5', 9225), ('n5', 9226)]
