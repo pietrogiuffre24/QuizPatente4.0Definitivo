@@ -1,0 +1,58 @@
+name: Build offline package
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore online app untouched (remove unconnected extra files)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm --ignore-unmatch sw.js offline.js offline-admin.js .github/workflows/offline-audit.yml .github/workflows/offline-audit2.yml
+          if ! git diff --cached --quiet; then
+            git commit -m "Remove unconnected offline files; online app unchanged"
+            git push
+          fi
+          git status --short
+          git log --oneline -5
+      - name: Build downloadable package only
+        run: |
+          python3 -m pip install --quiet pillow
+          rm -rf dist QuizPatente5.0-Portatili.zip
+          mkdir -p dist/QuizPatente5.0-Portatili/data
+          cp xp/index.html dist/QuizPatente5.0-Portatili/AVVIA-QuizPatente.html
+          cp -r img dist/QuizPatente5.0-Portatili/img
+          cp database_quiz.json dist/QuizPatente5.0-Portatili/database_quiz.json
+          cp icon.svg dist/QuizPatente5.0-Portatili/icon.svg
+          python3 tools/build_offline.py
+          sed -i 's/\\n/\n/g' dist/QuizPatente5.0-Portatili/LEGGIMI.txt
+          echo "--- PACKAGE TREE TOP ---"
+          find dist/QuizPatente5.0-Portatili -maxdepth 2 -type d | sort
+          ls -lh dist/QuizPatente5.0-Portatili dist/QuizPatente5.0-Portatili/data
+          echo "--- COUNTS ---"
+          find dist/QuizPatente5.0-Portatili -type f | wc -l
+          find dist/QuizPatente5.0-Portatili/img -type f | wc -l
+          du -sh dist/QuizPatente5.0-Portatili
+          echo "--- EXTERNAL REFS IN PACKAGE CODE ---"
+          grep -RInE 'https?://|fetch\(|XMLHttpRequest|serviceWorker|firebasedatabase|ialacolreg' dist/QuizPatente5.0-Portatili/AVVIA-QuizPatente.html dist/QuizPatente5.0-Portatili/data || true
+          cd dist && zip -qr ../QuizPatente5.0-Portatili.zip QuizPatente5.0-Portatili && cd ..
+          ls -lh QuizPatente5.0-Portatili.zip
+          sha256sum QuizPatente5.0-Portatili.zip
+          unzip -l QuizPatente5.0-Portatili.zip | head -40
+          unzip -l QuizPatente5.0-Portatili.zip | tail -5
+      - name: Publish download release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          NOTES="Copia completa offline per i portatili. Scarica QuizPatente5.0-Portatili.zip, copialo sull'hard disk, poi sui portatili. Estrai la cartella e fai doppio clic su AVVIA-QuizPatente.html. Utente 1, Utente 2 e Utente 3 sono gia pronti: niente Admin, niente link, niente internet."
+          if gh release view offline-portatili >/dev/null 2>&1; then
+            gh release upload offline-portatili QuizPatente5.0-Portatili.zip --clobber
+            gh release edit offline-portatili --title "Quiz Patente 5.0 - Copia offline portatili" --notes "$NOTES"
+          else
+            gh release create offline-portatili QuizPatente5.0-Portatili.zip --title "Quiz Patente 5.0 - Copia offline portatili" --notes "$NOTES"
+          fi
+          gh release view offline-portatili
