@@ -10,61 +10,30 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Riferimenti visivi e MIT
+      - name: Cinque figure restanti
         run: |
-          pip install -q pypdf
           python3 - <<'PY'
-          import re,json,collections,urllib.request,io
-          idx=open('index.html',encoding='utf-8',errors='ignore').read()
+          import re,json
           db=json.load(open('database_quiz.json',encoding='utf-8')); qs=db['extra']
           out=[]
           def p(*a): out.append(' '.join(str(x) for x in a))
-          pairs=re.findall(r'"([^"]+)":"https://ialacolreg\.com/images/official-banks/it-patente-nautica/figura-(\d+)\.webp"',idx)
-          byid={k:v for k,v in pairs if re.fullmatch(r'[0-9a-f-]{36}',k)}
-          byopt={k:v for k,v in pairs if '|' in k}
-          def key(q): return '|'.join(sorted(re.sub(r'\.$','',str(x).strip().lower()) for x in q.get('options',[])))
           nau=[(i,q) for i,q in enumerate(qs) if str(q.get('topic','')).startswith('n')]
-          def cov(q):
-              c=[]
-              if q['id'] in byid: c.append('idfig'+byid[q['id']])
-              if key(q) in byopt: c.append('ansmap'+byopt[key(q)])
-              if 'linee trasversali' in q['text'].lower(): c.append('opera1/2')
-              if q.get('image'): c.append('image:'+str(q['image']))
-              return c
-          pat=r'figura|immagine|disegno|illustrat|rappresentat|freccia|a fianco|foto|schema|simbolo|mostrat|indica la lettera|lettera [A-Z]\b|punto [A-Z]\b'
-          vis=[(i,q) for i,q in nau if re.search(pat,q['text'],re.I)]
-          p('VIS',len(vis),collections.Counter(q['topic'] for _,q in vis))
-          for i,q in sorted(vis,key=lambda x:(x[1]['topic'],x[0])):
-              p('V',q['topic'],i,q['id'],cov(q) or 'UNCOVERED',q['text'],'|opt',q.get('options'),'ans',q.get('answer'))
-          p('VIS UNCOVERED',sum(1 for _,q in vis if not cov(q)),collections.Counter(q['topic'] for _,q in vis if not cov(q)))
-          # ialacolreg existence 1..110
-          for n in range(1,111):
-              u=f'https://ialacolreg.com/images/official-banks/it-patente-nautica/figura-{n}.webp'
-              try:
-                  req=urllib.request.Request(u,headers={'User-Agent':'Mozilla/5.0'})
-                  with urllib.request.urlopen(req,timeout=15) as r: data=r.read()
-                  p('FIGFILE',n,r.status,len(data),data[:12])
-              except Exception as e: p('FIGFILE',n,'ERR',e)
-          # MIT PDF DD10 allegato A
-          url='https://www.mit.gov.it/nfsmitgov/files/media/normativa/2022-02/ALLEGATO%20A%20DD%2010%20DEL%2025GEN2022.pdf'
-          try:
-              req=urllib.request.Request(url,headers={'User-Agent':'Mozilla/5.0'})
-              data=urllib.request.urlopen(req,timeout=60).read()
-              p('MITPDF bytes',len(data),data[:8])
-              from pypdf import PdfReader
-              rd=PdfReader(io.BytesIO(data))
-              p('MITPDF pages',len(rd.pages))
-              for pi,page in enumerate(rd.pages):
-                  t=page.extract_text() or ''
-                  if pi<3 or re.search(r'figura|Fig\.',t,re.I):
-                      p(f'---PAGE {pi+1} images={len(list(page.images))}---')
-                      p(t[:4000].replace('\n',' | '))
-          except Exception as e: p('MITPDF ERR',repr(e))
+          pats={'16asse':r'asse portaelica|linea d.asse|astuccio|giunto elastico','28cima':r'cima.*assicur|assicur.*cima|sopravvento.*cima|cima.*sopravvento','30dis':r'disormegg|liberare.*cima|cima.*liber','58vela':r'unità A|unità B|barca A|barca B|precedenza.*vela|vela.*precedenza'}
+          for name,pat in pats.items():
+              p('\n==',name)
+              for i,q in nau:
+                  blob=q['text']+' | '+' | '.join(map(str,q.get('options',[])))
+                  if re.search(pat,blob,re.I):
+                      p(q['topic'],i,q['id'],'image',q.get('image'),q['text'],'|opt',q.get('options'),'ans',q.get('answer'))
+          for a,b in [(8810,8835),(8855,8875),(8910,8935),(8955,8975),(9065,9115),(9125,9245)]:
+              p(f'\n== RANGE {a}-{b}')
+              for i in range(a,b):
+                  q=qs[i]; p(i,q.get('topic'),q['id'],'image',q.get('image'),q['text'])
           open('audit-nautica33.txt','w',encoding='utf-8').write('\n'.join(out))
           print('ok')
           PY
           git config user.name github-actions
           git config user.email github-actions@github.com
           git add audit-nautica33.txt
-          git diff --cached --quiet || git commit -m "Riferimenti visivi Nautica e listato MIT"
+          git diff --cached --quiet || git commit -m "Domande figure 16 28 30 58 59"
           git push
