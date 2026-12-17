@@ -1,0 +1,11 @@
+phrase Quiz Patente 4.0 3
+phrase QUIZ PATENTE 4.0 2
+phrase QUIZAPP 4.0 2
+phrase QuizApp 4.0 0
+phrase Quiz patente 4.0 0
+gate ctx ink_token",t);localStorage.setItem("qp_user",JSON.stringify({id:u.id||key,name:u.name||key}));localStorage.setItem("qp_name_user",u.name||key);var d=JSON.parse(ls("qp40_v4")||"null")||{};d.users=d.users||{};d.users[key]=Object.assign({},u,d.users[key]||{},{name:u.name||key,linkToken:t});d.currentUser=u.name||key;localStorage.setItem("qp40_v4",JSON.stringify(d))}catch(e){}}var MSG="Per entrare serve il link personale dell'allievo, generato dall'Admin.";var BAD="Link personale non valido o allievo eliminato. Chiedi un nuovo link all'autoscuola.";function gate(){if(adminMode()){unblock();return}var p=new URLSearchParams(location.search);var a=norm(p.get("a")),t=p.get("t")||"";if(a&&t){overlay("Verifica link personale…");fetchUser(a).then(function(u){if(valid(u,t)){enter(a,u,t);location.replace(location.pathname+"#/home")}else{clearStudent(a);overlay(BAD)}}).catch(function(){overlay("Verifica non riuscita. Controlla la connessione e riapri il link personale.")});return}var lk=norm(ls("qp_l
+gate dark replaced #0b1220 1
+gate node 0
+gate blocks 1
+manifest {'name': 'Quiz Patente 5.0', 'short_name': 'Quiz Patente 5.0', 'start_url': './?v=5-1712', 'scope': './', 'display': 'standalone', 'background_color': '#ffffff', 'theme_color': '#008C45', 'icons': [{'src': 'icon.svg?v=5-1712', 'sizes': 'any', 'type': 'image/svg+xml', 'purpose': 'any maskable'}]}
+len 1469694

@@ -1,1 +1,17 @@
-{"name":"Quiz Patente 5.0","short_name":"Quiz Patente 5.0","start_url":"./","scope":"./","display":"standalone","background_color":"#F4F5F0","theme_color":"#008C45","icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]}
+{
+  "name": "Quiz Patente 5.0",
+  "short_name": "Quiz Patente 5.0",
+  "start_url": "./?v=5-1712",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#008C45",
+  "icons": [
+    {
+      "src": "icon.svg?v=5-1712",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
