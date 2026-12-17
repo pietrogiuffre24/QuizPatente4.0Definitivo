@@ -1,0 +1,74 @@
+name: Offline audit
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Audit repository and external references
+        run: |
+          python3 - <<'PY'
+          import os, json, re, collections
+          def mb(n): return round(n/1024/1024,2)
+          files=[]
+          for root,dirs,names in os.walk('.'):
+              dirs[:]=[d for d in dirs if d!='.git']
+              for n in names:
+                  p=os.path.join(root,n)[2:]
+                  files.append((p,os.path.getsize(p)))
+          print('FILES',len(files),'TOTAL_MB',mb(sum(s for _,s in files)))
+          bydir=collections.Counter(); byext=collections.Counter(); cnt=collections.Counter()
+          for p,s in files:
+              bydir[p.split('/')[0] if '/' in p else '(root)']+=s
+              byext[os.path.splitext(p)[1].lower() or '(none)']+=s
+              cnt[os.path.splitext(p)[1].lower() or '(none)']+=1
+          print('BY_DIR_MB',{k:mb(v) for k,v in bydir.most_common()})
+          print('BY_EXT_MB_COUNT',{k:(mb(v),cnt[k]) for k,v in byext.most_common()})
+          for d in ['img/base','img/nautica','img/revisione-cqc','img/sup']:
+              fs=[(p,s) for p,s in files if p.startswith(d+'/')]
+              print('DIR',d,'count',len(fs),'MB',mb(sum(s for _,s in fs)))
+              if d=='img/revisione-cqc': print(' REVISIONE_FILES',fs)
+          print('LARGEST',[(p,mb(s)) for p,s in sorted(files,key=lambda x:-x[1])[:20]])
+          db=json.load(open('database_quiz.json',encoding='utf-8'))
+          print('DB_TYPE',type(db).__name__)
+          if isinstance(db,dict):
+              for k,v in db.items(): print(' DB_KEY',k,type(v).__name__,len(v) if hasattr(v,'__len__') else '')
+          strings=[]
+          def walk(x):
+              if isinstance(x,str): strings.append(x)
+              elif isinstance(x,dict):
+                  for v in x.values(): walk(v)
+              elif isinstance(x,list):
+                  for v in x: walk(v)
+          walk(db)
+          imgrefs=sorted(set(s for s in strings if s.startswith('img/')))
+          extrefs=sorted(set(s for s in strings if s.startswith('http://') or s.startswith('https://')))
+          print('DB_STRINGS',len(strings),'IMG_REFS_UNIQUE',len(imgrefs),'EXT_REFS_UNIQUE',len(extrefs))
+          print('DB_EXT_SAMPLE',extrefs[:20])
+          missing=[p for p in imgrefs if not os.path.exists(p)]
+          print('IMG_MISSING',len(missing),missing[:30])
+          print('IMG_REFS_MB',mb(sum(os.path.getsize(p) for p in imgrefs if os.path.exists(p))))
+          byref=collections.Counter(); byrefmb=collections.Counter()
+          for p in imgrefs:
+              folder='/'.join(p.split('/')[:2])
+              byref[folder]+=1
+              if os.path.exists(p): byrefmb[folder]+=os.path.getsize(p)
+          print('IMG_REFS_BY_FOLDER',{k:(byref[k],mb(byrefmb[k])) for k in byref})
+          allimg=[p for p,s in files if p.startswith('img/')]
+          unref=[p for p in allimg if p not in set(imgrefs)]
+          print('IMG_UNREFERENCED_IN_DB',len(unref),'MB',mb(sum(os.path.getsize(p) for p in unref)),unref[:30])
+          for fn in ['index.html','admin.html']:
+              t=open(fn,encoding='utf-8',errors='ignore').read()
+              urls=re.findall(r'https?://[^\s\"\'<>\\)]+',t)
+              domains=collections.Counter(re.sub(r'https?://([^/]+).*',r'\1',u) for u in urls)
+              print(fn,'bytes',len(t.encode()),'external_domains',dict(domains))
+              print(fn,'script_src',re.findall(r'<script[^>]+src=[\"\']([^\"\']+)',t)[:20])
+              print(fn,'link_href',re.findall(r'<link[^>]+href=[\"\']([^\"\']+)',t)[:20])
+              print(fn,'font_face',t.count('@font-face'),'data_font',len(re.findall(r'url\(data:[^)]*font',t)),'ialacolreg',t.count('ialacolreg'))
+          idx=open('index.html',encoding='utf-8',errors='ignore').read()
+          print('NAUTICA_FIGURA_REFS',sorted(set(re.findall(r'figura-(\d+)\.webp',idx))))
+          print('SPRITE_EXISTS',os.path.exists('img/revisione-cqc/sprite.jpg'))
+          PY
