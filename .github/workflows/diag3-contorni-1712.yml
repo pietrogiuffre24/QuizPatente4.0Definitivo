@@ -1,0 +1,45 @@
+name: diag3-contorni-1712
+on:
+  push:
+    paths: ['.github/workflows/diag3-contorni-1712.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'PY'
+          import re,collections
+          s=open('index.html',encoding='utf-8',errors='replace').read()
+          blocks=list(re.finditer(r'<(style|script)([^>]*)>(.*?)</\1>',s,re.S|re.I))
+          out=[]
+          def p(*a): out.append(' '.join(str(x) for x in a))
+          for i,m in enumerate(blocks):
+              b=m.group(3)
+              if 9<=i<=19 or i in (26,35,36):
+                  open(f'tools/d3_b{i}.txt','w',encoding='utf-8').write(m.group(2)+'\n'+b.replace('}','}\n').replace(';',';\n'))
+              if i>=9:
+                  p('BLK',i,m.group(1),m.group(2).strip()[:80],'len',len(b),{k:b.count(k) for k in ['border','setInterval','requestAnimationFrame','MutationObserver','color','background','display','textContent','transition','animation']},'HEAD',b[:200].replace('\n',' '))
+          css=blocks[6].group(3)
+          for term in ['.card-silver','.animate-rise','@keyframes rise','button{','body{']:
+              j=css.find(term);p('CSS',term,css[j:j+500] if j>=0 else 'NONE')
+          p('TESTIDS',collections.Counter(re.findall(r'data-testid.:.([A-Za-z0-9_-]+)',s)).most_common(80))
+          def ctx(term,n=4,before=350,after=850):
+              p('--- CTX',term,'---')
+              for i,m in enumerate(re.finditer(re.escape(term),s)):
+                  if i>=n: break
+                  p('@',m.start(),s[max(0,m.start()-before):m.start()+after].replace('\n',' '))
+          ctx('license-card-')
+          ctx('BENVENUTO',3,600,900)
+          ctx('Argomenti',4)
+          open('tools/d3_summary.txt','w',encoding='utf-8').write('\n'.join(out))
+          print('ok')
+          PY
+          git config user.name diag
+          git config user.email diag@users.noreply.github.com
+          git add tools/d3_summary.txt tools/d3_b*.txt
+          git diff --cached --quiet || git commit -m 'diag3 contorni 1712'
+          git push
