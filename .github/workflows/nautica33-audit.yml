@@ -10,23 +10,58 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Patch figure
+      - name: Copertura reale
         run: |
           python3 - <<'PY'
           import re,json,collections
           idx=open('index.html',encoding='utf-8',errors='ignore').read()
+          db=json.load(open('database_quiz.json',encoding='utf-8')); qs=db['extra']
           out=[]
-          for m in re.finditer(r'qp-nautica[a-z0-9-]*',idx):
-              out.append(f"\n=== {m.group(0)} @{m.start()} ===")
-              out.append(idx[max(0,m.start()-200):m.start()+6000])
-          out.append('\n=== ialacolreg contexts ===')
-          for m in re.finditer(r'ialacolreg',idx):
-              out.append(f"@{m.start()} "+idx[max(0,m.start()-400):m.start()+400].replace('\n',' '))
+          def p(*a): out.append(' '.join(str(x) for x in a))
+          pairs=re.findall(r'"([^"]+)":"https://ialacolreg\.com/images/official-banks/it-patente-nautica/figura-(\d+)\.webp"',idx)
+          p('PAIRS',len(pairs))
+          byid={k:v for k,v in pairs if re.fullmatch(r'[0-9a-f-]{36}',k)}
+          byopt={k:v for k,v in pairs if not re.fullmatch(r'[0-9a-f-]{36}',k)}
+          p('BYID',len(byid),sorted(byid.values(),key=int))
+          p('BYOPT',len(byopt),byopt)
+          nau=[(i,q) for i,q in enumerate(qs) if str(q.get('topic','')).startswith('n')]
+          id2q={q['id']:(i,q) for i,q in nau}
+          for uid,num in sorted(byid.items(),key=lambda x:int(x[1])):
+              i,q=id2q.get(uid,(None,{}))
+              p('IDFIGQ',num,q.get('topic'),i,uid,'image',q.get('image'),'txt',q.get('text'),'opt',q.get('options'),'ans',q.get('answer'))
+          def key(q): return '|'.join(sorted(str(x).strip().lower() for x in q.get('options',[])))
+          fig=[(i,q) for i,q in nau if re.search(r'\bfigura\b|\bFig\.',q.get('text',''),re.I)]
+          unc=[]
+          for i,q in fig:
+              cov=[]
+              if q['id'] in byid: cov.append('idfig'+byid[q['id']])
+              if key(q) in byopt: cov.append('ansmap'+byopt[key(q)])
+              if 'opera viva' in q['text'].lower(): cov.append('operaviva1/2')
+              if q.get('image'): cov.append('image:'+str(q['image']))
+              p('Q',q['topic'],i,q['id'],cov or 'UNCOVERED',q['text'],'|opt',q.get('options'),'ans',q.get('answer'))
+              if not cov: unc.append((i,q))
+          p('UNCOVERED',len(unc),collections.Counter(q['topic'] for _,q in unc))
+          p('FIG total',len(fig),collections.Counter(q['topic'] for _,q in fig),'noimage',sum(1 for _,q in fig if not q.get('image')))
+          # image figura N per topic
+          conv=[(i,q) for i,q in nau if isinstance(q.get('image'),str) and re.fullmatch(r'figura \d+',q['image'].strip(),re.I)]
+          p('CONV',len(conv),collections.Counter(q['topic'] for _,q in conv))
+          for i,q in conv: p('CONVQ',q['topic'],i,q['id'],q['image'],q['text'])
+          # altre image nautica per topic
+          p('IMAGE by topic',[(t,sum(1 for _,q in nau if q['topic']==t and q.get('image'))) for t in sorted(set(q['topic'] for _,q in nau))])
+          # contesti conversione in index: cerca +33, figura\\s, n5 vicino figura
+          for pat in [r'\+33',r'33\+',r'figura\\\\s',r'figura \(',r'img/nautica']:
+              p('PAT',pat,len(re.findall(pat,idx)))
+              for m in list(re.finditer(pat,idx))[:5]:
+                  p(' CTX',idx[max(0,m.start()-300):m.start()+300].replace('\n',' '))
+          # domande n8 con riferimenti visivi generici
+          for i,q in nau:
+              if q['topic']=='n8' and re.search(r'figura|fig\.|immagine|disegno|schema',q['text'],re.I):
+                  p('N8VIS',i,q['id'],q.get('image'),q['text'])
           open('audit-nautica33.txt','w',encoding='utf-8').write('\n'.join(out))
-          print(len(out))
+          print('ok',len(unc))
           PY
           git config user.name github-actions
           git config user.email github-actions@github.com
           git add audit-nautica33.txt
-          git diff --cached --quiet || git commit -m "Estrai patch figure Nautica"
+          git diff --cached --quiet || git commit -m "Copertura reale figure Nautica"
           git push
