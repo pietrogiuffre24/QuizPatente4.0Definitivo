@@ -244,7 +244,7 @@ function showQuestion() {
   }
   html += '</div><p id="feedback"></p>' +
     '<button onclick="prevQuestion()">Indietro</button>' +
-    '<button onclick="nextQuestion()">Avanti</button>' +
+    '<button onclick="nextQuestion()">AVANTI</button>' +
     '<button class="red" onclick="exitQuiz()">Esci</button></div>';
   app(html);
   drawSprite(q);
@@ -278,7 +278,7 @@ function answerQuestion(given) {
   }
   if (feedback) feedback.innerHTML = (ok ? '<span class="ok">Giusto.</span>' : '<span class="bad">Sbagliato.</span>') +
     (q.explanation ? ' ' + esc(q.explanation) : '');
-  setTimeout(nextQuestion, 1100);
+  fb.innerHTML += '<p><strong>Premi AVANTI quando hai letto la spiegazione.</strong></p>';
 }
 function nextQuestion() {
   if (!quiz) return;
