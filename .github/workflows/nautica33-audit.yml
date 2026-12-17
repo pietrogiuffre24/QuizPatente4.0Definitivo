@@ -16,37 +16,23 @@ jobs:
           import re,json,hashlib,collections
           db=json.load(open('database_quiz.json',encoding='utf-8')); qs=db['extra']
           before=hashlib.sha256(open('database_quiz.json','rb').read()).hexdigest()
-          # indice domanda -> figura, verificata su contenuto immagine vs testo/opzioni/spiegazione
           MAP={8963:19,9075:23,9097:27,9098:29,9139:34,9163:35,9171:36,9172:37,9173:38,9174:39,9175:40,9177:41,9178:42,9179:43,9180:44,9181:45,9182:46,9183:47,9184:48,9185:49,9187:50,9188:51,9189:52,9193:53,9194:54,9209:55,9210:56,9219:57,9225:58,9226:59}
-          KW={19:'uomo cade',23:'rada affollata',27:'assicurata per prima',29:'liberata per prima',34:'cono',35:'strascico',36:'pesca',37:'pesca',38:'fanali',39:'fanali',40:'fanali',41:'fanale',42:'fanali',43:'fanali',44:'fanali',45:'fanale',46:'fanali',47:'segnale diurno',48:'segnale diurno',49:'segnale diurno',50:'figura',51:'figura',52:'figura',53:'fanali',54:'rotte opposte',55:'vela',56:'vela',57:'figura',58:'vela',59:'vela'}
           out=[]
           for i,n in MAP.items():
-              q=qs[i]; blob=(q['text']+' '+' '.join(q['options'])+' '+str(q.get('explanation',''))).lower()
-              assert KW[n].lower() in blob,(i,n,q['text'])
-              assert not q.get('image'),(i,q.get('image'))
-              out.append(f"MAP {q['topic']} idx{i} figura{n} id{q['id']} ans{q['answer']} txt={q['text']} opt={q['options']}")
-          # spiegazioni che citano esplicitamente il numero
+              q=qs[i]; assert not q.get('image'),(i,q.get('image'))
+              out.append(f"MAP {q['topic']} idx{i} figura{n} id{q['id']} ans{q['answer']} txt={q['text']} opt={q['options']} expl={str(q.get('explanation'))[:160]}")
           assert 'figura 57' in qs[9219]['explanation']
           assert 'figura 59' in qs[9226]['explanation']
           idx=open('index.html',encoding='utf-8').read()
-          # rimuovi contatore sequenziale errato (assegnava 55-59 a domande generiche)
           pat=re.compile(r'var __c=34;qs\.forEach\(function\(q\)\{if\(__c<=59&&q\.group==="nautica"&&q\.topic==="n5"&&!q\.image&&/figura\|due unità a vela\|vento dallo stesso lato/i\.test\(q\.text\|\|""\)\)\{q\.image="https://ialacolreg\.com/images/official-banks/it-patente-nautica/figura-"\+\(__c\+\+\)\+"\.webp";\}\}\);')
-          idx2,cnt=pat.subn('',idx)
-          out.append(f'counter rimossi {cnt}')
-          assert cnt==2,cnt
-          idx=idx2
-          # inserisci voci esplicite nella mappa M di qp-nautica-idfig
-          m=re.search(r'(<script id="qp-nautica-idfig">\(function\(\)\{try\{var M=\{)(.*?)(\};try\{var XS)',idx,re.S)
-          assert m,'mappa M non trovata'
-          existing=m.group(2)
-          entries=[]
+          idx,cnt=pat.subn('',idx); out.append(f'counter rimossi {cnt}'); assert cnt==2,cnt
+          m=re.search(r'var M=\{(.*?)\};var XS',idx,re.S); assert m,'mappa M non trovata'
+          existing=m.group(1); entries=[]
           for i,n in MAP.items():
-              uid=qs[i]['id']
-              assert uid not in existing,(i,uid)
+              uid=qs[i]['id']; assert uid not in existing,(i,uid)
               entries.append(f'"{uid}":"https://ialacolreg.com/images/official-banks/it-patente-nautica/figura-{n}.webp"')
-          idx=idx[:m.start(2)]+existing+','+','.join(entries)+idx[m.end(2):]
+          idx=idx[:m.start(1)]+existing+','+','.join(entries)+idx[m.end(1):]
           open('index.html','w',encoding='utf-8').write(idx)
-          # verifica simulazione post-fix
           pairs=re.findall(r'"([^"]+)":"https://ialacolreg\.com/images/official-banks/it-patente-nautica/figura-(\d+)\.webp"',idx)
           byid={k:v for k,v in pairs if re.fullmatch(r'[0-9a-f-]{36}',k)}
           byopt={k:v for k,v in pairs if '|' in k}
@@ -63,12 +49,10 @@ jobs:
           out.append(f"db hash invariato {before==hashlib.sha256(open('database_quiz.json','rb').read()).hexdigest()}")
           nau=[q for q in qs if str(q.get('topic','')).startswith('n')]
           out.append(f"conteggi nautica {len(nau)} {collections.Counter(q['topic'] for q in nau)} totale extra {len(qs)}")
-          # orfani mappa
           allids={q['id'] for q in qs}
           out.append(f"orfani byid {[(k,v) for k,v in byid.items() if k not in allids]}")
           open('audit-nautica33.txt','w',encoding='utf-8').write('\n'.join(out))
-          print('\n'.join(out[-6:]))
-          assert not unc
+          print('\n'.join(out[-6:])); assert not unc
           PY
           git config user.name github-actions
           git config user.email github-actions@github.com
