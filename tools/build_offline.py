@@ -10,6 +10,7 @@ import urllib.request
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
 PKG = 'dist/QuizPatente5.0-Portatili'
+BS = chr(92)
 
 def read(path):
     with open(path, encoding='utf-8', errors='ignore') as f:
@@ -29,8 +30,7 @@ extra = db.get('extra') or []
 print('QUESTIONS', len(extra))
 print('GROUPS', dict(collections.Counter(q.get('group') for q in extra)))
 print('BASE_TOPICS', dict(sorted(collections.Counter(q.get('topic') for q in extra if q.get('group') == 'base').items())))
-print('RCQC_TOPICS', dict(sorted(collections.Counter(q.get('topic') for q in extra if q.get('group') == 'rcqc').items())))
-print('MC_SAMPLE', json.dumps([q for q in extra if q.get('type') == 'mc'][:1], ensure_ascii=False)[:800])
+print('RCQC_TOPICS', dict(sorted(collections.Counter(q.get('topic') for q in extra if q.get('group') == 'rcqc').items()))
 
 os.makedirs(PKG + '/img/nautica-web', exist_ok=True)
 from PIL import Image
@@ -52,14 +52,16 @@ def extract_json_after(text, marker):
     pos = text.find(marker)
     if pos == -1:
         return None
-    raw = text[pos + len(marker):]; raw = re.sub(r'\([^"\/bfnrtu])', r'\1', raw)
-    # Il bundle JS contiene escape \' non validi in JSON: normalizzali.
-    raw = raw.replace("\\'", "'")
+    raw = text[pos + len(marker):]
+    raw = re.sub(BS + 'x([0-9a-fA-F]{2})', lambda m: chr(int(m.group(1), 16)), raw)
+    raw = raw.replace(BS + "'", "'")
     try:
         value, _ = json.JSONDecoder().raw_decode(raw)
         return value
     except Exception as e:
         print('EXTRACT_FAIL', marker, e)
+        if hasattr(e, 'pos'):
+            print('EXTRACT_CONTEXT', raw[max(0, e.pos - 80):e.pos + 80])
         return None
 
 licenses_raw = extract_json_after(index, '"licenses":') or []
@@ -74,54 +76,58 @@ if m:
     except Exception as e:
         print('NAUTICA_RENAME_FAIL', e)
 counts = collections.Counter((q.get('group'), q.get('topic')) for q in extra)
-group_map = {'base': 'base', 'b': 'base', 'sup': 'sup', 'superiori': 'sup', 'cqc': 'cqc',
-             'cap': 'cap', 'nautica': 'nautica', 'rev': 'rcqc', 'revisione': 'rcqc', 'rcqc': 'rcqc', 'kb': 'sup'}
 valid_groups = set(q.get('group') for q in extra)
+cat_map = {'amab': 'base', 'base': 'base', 'sup': 'sup', 'cqc': 'cqc', 'cap': 'cap', 'nautica': 'nautica', 'rev': 'rcqc', 'rcqc': 'rcqc'}
 licenses = []
 for lic in licenses_raw if isinstance(licenses_raw, list) else []:
     if not isinstance(lic, dict):
         continue
-    lid = str(lic.get('id') or lic.get('key') or '')
-    group = lic.get('group') or group_map.get(lid.lower(), lid)
+    lid = str(lic.get('id') or '')
+    group = lic.get('group') or cat_map.get(str(lic.get('cat') or lid).lower())
     if group not in valid_groups:
+        print('LICENSE_SKIP', lic)
         continue
-    licenses.append({'id': lid, 'name': lic.get('name') or lic.get('label') or lid,
-                     'sub': lic.get('sub') or lic.get('subtitle') or lic.get('desc') or '',
+    licenses.append({'id': lid, 'name': lic.get('name') or lid,
+                     'sub': lic.get('desc') or lic.get('sub') or '',
                      'color': lic.get('color') or '#008c45', 'group': group,
                      'count': lic.get('count') or 30, 'maxErr': lic.get('max_err'),
                      'minutes': lic.get('minutes'), 'topics': lic.get('topics')})
-if not licenses:
-    licenses = [
-        {'id': 'base', 'name': 'Patente B', 'sub': '', 'color': '#008c45', 'group': 'base', 'count': 30, 'maxErr': 3, 'minutes': 20, 'topics': None},
-        {'id': 'sup', 'name': 'Superiori', 'sub': '', 'color': '#2563eb', 'group': 'sup', 'count': 40, 'maxErr': 4, 'minutes': 40, 'topics': None},
-        {'id': 'cqc', 'name': 'CQC', 'sub': '', 'color': '#7c3aed', 'group': 'cqc', 'count': 40, 'maxErr': 4, 'minutes': 40, 'topics': None},
-        {'id': 'cap', 'name': 'CAP / KB', 'sub': '', 'color': '#ea580c', 'group': 'cap', 'count': 20, 'maxErr': 2, 'minutes': 20, 'topics': None},
-        {'id': 'nautica', 'name': 'Nautica', 'sub': '', 'color': '#0891b2', 'group': 'nautica', 'count': 20, 'maxErr': 2, 'minutes': 30, 'topics': None},
-        {'id': 'rev', 'name': 'Revisione CQC', 'sub': 'Merci e Persone', 'color': '#be185d', 'group': 'rcqc', 'count': 40, 'maxErr': 4, 'minutes': 40, 'topics': None},
-    ]
 print('LICENSES_PACKAGE', licenses)
+
 groups = {}
 for group in sorted(valid_groups):
     raw = groups_raw.get(group) if isinstance(groups_raw, dict) else None
     sections = []
-    if isinstance(raw, dict) and isinstance(raw.get('sections'), list):
-        for sec in raw['sections']:
-            topics = []
-            for topic in sec.get('topics') or []:
-                if not isinstance(topic, dict):
-                    continue
-                tid = str(topic.get('id') or '')
-                if counts.get((group, tid), 0) == 0:
-                    continue
-                name = topic.get('name') or tid
-                if group == 'nautica':
-                    name = rename.get(name, name)
-                topics.append({'id': tid, 'name': name, 'count': counts[(group, tid)]})
-            if topics:
-                sec_name = sec.get('name') or ''
-                if group == 'nautica':
-                    sec_name = rename.get(sec_name, sec_name)
-                sections.append({'name': sec_name, 'color': sec.get('color') or '#008c45', 'topics': topics})
+    if isinstance(raw, dict):
+        raw_sections = raw.get('sections') or []
+        raw_topics = raw.get('topics') or []
+        if raw_sections and raw_topics:
+            for sec in raw_sections:
+                topics = []
+                for topic in raw_topics:
+                    if topic.get('section') != sec.get('id'):
+                        continue
+                    tid = str(topic.get('id') or '')
+                    if counts.get((group, tid), 0) == 0:
+                        continue
+                    name = topic.get('name') or tid
+                    if group == 'nautica':
+                        name = rename.get(name, name)
+                    topics.append({'id': tid, 'name': name, 'count': counts[(group, tid)], 'color': topic.get('color') or ''})
+                if topics:
+                    sec_name = sec.get('name') or ''
+                    if group == 'nautica':
+                        sec_name = rename.get(sec_name, sec_name)
+                    sections.append({'name': sec_name, 'color': sec.get('color') or '#008c45', 'topics': topics})
+        elif raw_sections:
+            for sec in raw_sections:
+                topics = []
+                for topic in sec.get('topics') or []:
+                    tid = str(topic.get('id') or '')
+                    if counts.get((group, tid), 0):
+                        topics.append({'id': tid, 'name': topic.get('name') or tid, 'count': counts[(group, tid)]})
+                if topics:
+                    sections.append({'name': sec.get('name') or '', 'color': sec.get('color') or '#008c45', 'topics': topics})
     if not sections:
         seen = []
         for q in extra:
@@ -166,7 +172,10 @@ for group in sorted(valid_groups):
     for q in extra:
         if q.get('group') != group:
             continue
-        image = q.get('image') or ''; _fm = re.match(r'figura\s+(\d+)$', str(image)); image = ('img/nautica-web/figura-%s.png' % _fm.group(1)) if _fm else image
+        image = q.get('image') or ''
+        fm = re.match(r'figura\s+(\d+)$', str(image))
+        if fm:
+            image = 'img/nautica-web/figura-%s.png' % fm.group(1)
         if group == 'nautica':
             num = fig_by_id.get(q.get('id')) or fig_by_options.get(norm_options(q.get('options')))
             if not num and q.get('topic') == 'n5':
@@ -208,7 +217,6 @@ print('PACKAGE_TOP', sorted([os.path.relpath(p, PKG) for p, _ in files if os.pat
 external = []
 for p, _ in files:
     if p.endswith(('.html', '.js', '.txt')):
-        text = read(p)
-        external += [(p, u) for u in re.findall(r'https?://[^\s\"\'<>]+', text)]
+        external += [(p, u) for u in re.findall(r'https?://[^\s\"\'<>]+', read(p))]
 print('PACKAGE_EXTERNAL_REFS', external[:20], 'count', len(external))
 print('BUILD_DONE')
