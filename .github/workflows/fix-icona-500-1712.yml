@@ -1,0 +1,33 @@
+name: fix-icona-500-1712
+on:
+  push:
+    paths: ['.github/workflows/fix-icona-500-1712.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'PY'
+          import re,json
+          s=open('index.html',encoding='utf-8').read()
+          s=s.replace('icon.svg?v=5-1712','icon.svg?v=500moderna-1712')
+          s=s.replace('app.webmanifest?v=5-1712','app.webmanifest?v=500moderna-1712')
+          css='body>div:has(>h1):has(>p)::before{content:"";display:block;width:220px;height:220px;margin:0 auto 8px;background:url("icon.svg?v=500moderna-1712") center/contain no-repeat}'
+          if '500moderna-1712") center' not in s:
+              i=s.find('qp-contorni-fermi-1712');j=s.find('</style>',i);s=s[:j]+css+s[j:]
+          s=re.sub(r'contorni-fermi-1712-\d','contorni-fermi-1712-6',s,count=1)
+          open('index.html','w',encoding='utf-8').write(s)
+          man=json.load(open('app.webmanifest'))
+          for ic in man.get('icons',[]): ic['src']='icon.svg?v=500moderna-1712'
+          json.dump(man,open('app.webmanifest','w'),ensure_ascii=False,indent=2)
+          print('ok',s.count('500moderna-1712'))
+          PY
+          git config user.name fix
+          git config user.email fix@users.noreply.github.com
+          git add index.html app.webmanifest
+          git diff --cached --quiet || git commit -m 'icona Fiat 500 moderna verde 1712'
+          git push
