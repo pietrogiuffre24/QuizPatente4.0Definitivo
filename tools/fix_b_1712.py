@@ -1,20 +1,25 @@
-import json,re,collections,urllib.request,io
+import json,re,collections,os
 D=json.load(open('database_quiz.json',encoding='utf-8'))
 extra=D['extra']; b=[q for q in extra if str(q.get('topic','')).startswith('b')]
-raw=urllib.request.urlopen('https://www.neca.it/assets/pdf/ListatoAB.pdf',timeout=90).read()
-from pypdf import PdfReader
-N=re.sub(r'\s+',' ','\n'.join((p.extract_text() or '') for p in PdfReader(io.BytesIO(raw)).pages))
-for pat in ['patente da meno di tre anni','chilogrammi','massa complessiva a pieno carico']:
- occ=[m.start() for m in re.finditer(re.escape(pat),N,re.I)]
- print('OCC',pat,len(occ))
- for k in occ: print('CTX',pat,repr(N[max(0,k-220):k+260]))
-# base_4553: testo originale completo era l'ordine C,A,D,L
-q=next(x for x in b if x['id']=='base_4553')
-q['text']="Nell'intersezione di figura l'ordine di precedenza è: C, A, D, L"
-t=q['text']; q['explanation']=f"È vero: {t[0].lower()+t[1:]}. Questa è l'affermazione corretta per questo argomento. Guarda bene la figura collegata alla domanda."
-print('4553',q)
-for i in ['base_3932','base_5383']:
- idx=next(j for j,x in enumerate(extra) if x['id']==i)
- for x in extra[idx-5:idx+6]: print('NEIGH',i,x['id'],x['topic'],x.get('answer'),repr(x['text']))
+before=[(q['id'],q['topic'],q.get('answer'),q.get('image')) for q in b]
+# Frammenti spurii da titoli di blocco nel listato: nessun testo originale recuperabile.
+# Sostituzione con affermazione ufficiale completa dello stesso blocco/risposta, conteggi invariati.
+manual={'base_3932':'Il limite di velocità sulle autostrade per coloro che hanno conseguito la patente da meno di tre anni è di 110 km/h','base_5383':'Per trainare un rimorchio la patente di categoria B è sempre sufficiente'}
+for q in b:
+ if q['id'] in manual:
+  print('SPURIOUS_FIX',q['id'],repr(q['text']),'=>',repr(manual[q['id']]))
+  q['text']=manual[q['id']]; t=q['text']
+  q['explanation']=f"È falso: non è corretto affermare che {t[0].lower()+t[1:]}. La risposta corretta è FALSO."
+assert before==[(q['id'],q['topic'],q.get('answer'),q.get('image')) for q in b]
 with open('database_quiz.json','w',encoding='utf-8') as f: json.dump(D,f,ensure_ascii=False,separators=(',',':'))
-print('B',len(b),'EXPL',sum(1 for x in b if str(x.get('explanation') or '').strip()),'/',len(b),sorted(collections.Counter(x['topic'] for x in b).items()))
+empty=[q for q in b if not q['text'].strip()]
+raff=[q for q in b if re.search(r'raffigurat|in figura',q['text'],re.I) and not q.get('image')]
+miss=[q for q in b if q.get('image') and not str(q['image']).startswith('http') and not os.path.exists(str(q['image']).lstrip('/'))]
+short=[q for q in b if len(q['text'])<25]
+print('FINAL B',len(b),sorted(collections.Counter(q['topic'] for q in b).items()))
+print('FINAL EMPTY',len(empty),'RAFF_NOIMG',len(raff),'MISSIMG',len(miss),'SHORT',len(short))
+for q in short: print('SHORT',q['topic'],q['id'],repr(q['text']))
+print('FINAL EXPL',sum(1 for q in b if str(q.get('explanation') or '').strip()),'/',len(b))
+for i in ['base_78','base_19','base_800','base_1228','base_3932','base_5383','base_4553']:
+ q=next(x for x in b if x['id']==i); print('EXAMPLE',i,q['topic'],q['text'],'|',q.get('answer'),'|',q.get('explanation'))
+idx=open('index.html',encoding='utf-8').read(); print('PATCH1712',idx.count('qp-fix-1712'))
