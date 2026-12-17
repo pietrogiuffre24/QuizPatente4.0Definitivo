@@ -10,30 +10,57 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Cinque figure restanti
+      - name: Verifica mappa e tavola
         run: |
+          pip install -q pillow
           python3 - <<'PY'
-          import re,json
-          db=json.load(open('database_quiz.json',encoding='utf-8')); qs=db['extra']
+          import re,json,urllib.request,io,html
+          from PIL import Image,ImageDraw
           out=[]
           def p(*a): out.append(' '.join(str(x) for x in a))
-          nau=[(i,q) for i,q in enumerate(qs) if str(q.get('topic','')).startswith('n')]
-          pats={'16asse':r'asse portaelica|linea d.asse|astuccio|giunto elastico','28cima':r'cima.*assicur|assicur.*cima|sopravvento.*cima|cima.*sopravvento','30dis':r'disormegg|liberare.*cima|cima.*liber','58vela':r'unità A|unità B|barca A|barca B|precedenza.*vela|vela.*precedenza'}
-          for name,pat in pats.items():
-              p('\n==',name)
-              for i,q in nau:
-                  blob=q['text']+' | '+' | '.join(map(str,q.get('options',[])))
-                  if re.search(pat,blob,re.I):
-                      p(q['topic'],i,q['id'],'image',q.get('image'),q['text'],'|opt',q.get('options'),'ans',q.get('answer'))
-          for a,b in [(8810,8835),(8855,8875),(8910,8935),(8955,8975),(9065,9115),(9125,9245)]:
-              p(f'\n== RANGE {a}-{b}')
-              for i in range(a,b):
-                  q=qs[i]; p(i,q.get('topic'),q['id'],'image',q.get('image'),q['text'])
+          def get(u):
+              req=urllib.request.Request(u,headers={'User-Agent':'Mozilla/5.0'})
+              return urllib.request.urlopen(req,timeout=30).read()
+          # sitemap banca figure
+          urls=[]
+          for su in ['https://ialacolreg.com/sitemap.xml','https://ialacolreg.com/it/sitemap.xml','https://ialacolreg.com/sitemap_index.xml']:
+              try:
+                  t=get(su).decode('utf-8','ignore'); p('SITEMAP',su,len(t))
+                  urls+=re.findall(r'<loc>([^<]+)</loc>',t)
+              except Exception as e: p('SITEMAP ERR',su,e)
+          # eventuali sitemap figlie
+          child=[u for u in urls if u.endswith('.xml')]
+          for su in child[:20]:
+              try:
+                  t=get(su).decode('utf-8','ignore'); urls+=re.findall(r'<loc>([^<]+)</loc>',t)
+              except Exception as e: p('CHILD ERR',su,e)
+          nau=[u for u in sorted(set(urls)) if 'nautica' in u]
+          p('URL nautica',len(nau))
+          for u in nau: p('URL',u)
+          # cerca Figura N nelle pagine nautica
+          for u in nau:
+              if not any(k in u for k in ['quiz','colreg','manovra','sicurezza','motori','teoria']): continue
+              try:
+                  t=get(u).decode('utf-8','ignore')
+                  figs=re.findall(r'figura-(\d+)\.webp|Figura\s*(\d+)',t)
+                  p('PAGE',u,'len',len(t),'figs',[a or b for a,b in figs][:80])
+              except Exception as e: p('PAGE ERR',u,e)
+          # tavola figure proposte
+          nums=[19,23,27,29]+list(range(34,58))
+          cols=4; cell=360; rows=(len(nums)+cols-1)//cols
+          sheet=Image.new('RGB',(cols*cell,rows*cell),'white'); d=ImageDraw.Draw(sheet)
+          for k,n in enumerate(nums):
+              data=get(f'https://ialacolreg.com/images/official-banks/it-patente-nautica/figura-{n}.webp')
+              im=Image.open(io.BytesIO(data)).convert('RGB'); p('FIG',n,im.size,len(data))
+              im.thumbnail((cell-10,cell-30))
+              x=(k%cols)*cell; y=(k//cols)*cell
+              sheet.paste(im,(x+5,y+25)); d.text((x+10,y+5),f'FIGURA {n}',fill='red')
+          sheet.save('audit-figure33.png')
           open('audit-nautica33.txt','w',encoding='utf-8').write('\n'.join(out))
           print('ok')
           PY
           git config user.name github-actions
           git config user.email github-actions@github.com
-          git add audit-nautica33.txt
-          git diff --cached --quiet || git commit -m "Domande figure 16 28 30 58 59"
+          git add audit-nautica33.txt audit-figure33.png
+          git diff --cached --quiet || git commit -m "Verifica mappa figure e tavola"
           git push
