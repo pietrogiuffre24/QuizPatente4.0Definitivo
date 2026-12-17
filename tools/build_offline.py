@@ -30,7 +30,7 @@ extra = db.get('extra') or []
 print('QUESTIONS', len(extra))
 print('GROUPS', dict(collections.Counter(q.get('group') for q in extra)))
 print('BASE_TOPICS', dict(sorted(collections.Counter(q.get('topic') for q in extra if q.get('group') == 'base').items())))
-print('RCQC_TOPICS', dict(sorted(collections.Counter(q.get('topic') for q in extra if q.get('group') == 'rcqc').items()))
+print('RCQC_TOPICS', dict(sorted(collections.Counter(q.get('topic') for q in extra if q.get('group') == 'rcqc').items())))
 
 os.makedirs(PKG + '/img/nautica-web', exist_ok=True)
 from PIL import Image
