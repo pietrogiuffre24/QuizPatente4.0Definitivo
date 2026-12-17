@@ -1,0 +1,36 @@
+name: fix-contorni-1712d
+on:
+  push:
+    paths: ['.github/workflows/fix-contorni-1712d.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'PY'
+          import sys,subprocess
+          s=open('index.html',encoding='utf-8').read()
+          if 'qp-contorni-fermi-1712' not in s or 'qp-housekeeping-1712' in s: print('FAIL state');sys.exit(1)
+          css='[data-testid="home-greeting"]{color:#14532d!important;text-transform:uppercase!important}[data-testid="home-greeting"] span:last-of-type{color:#dc2626!important}'
+          i=s.find('qp-contorni-fermi-1712');j=s.find('</style>',i)
+          s=s[:j]+css+s[j:]
+          s=s.replace('contorni-fermi-1712-1','contorni-fermi-1712-2',1)
+          js="""(function(){var pending=false;function run(){pending=false;document.querySelectorAll('button').forEach(function(b){if(b.getAttribute('data-testid'))return;var t=(b.textContent||'').trim();if(/^Installa/i.test(t)||t==='Admin'||t==='Cambia allievo'||t==='Allievi')b.style.setProperty('display','none','important')});var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);var n;while(n=w.nextNode()){var v=n.nodeValue;if(!v)continue;if(v.indexOf('QUIZ PATENTE')>=0&&/4\\s*\\.\\s*0/.test(v))n.nodeValue=v.replace(/4\\s*\\.\\s*0/,'5.0');else if(/^\\s*4\\s*\\.\\s*0\\s*$/.test(v))n.nodeValue=v.replace(/4\\s*\\.\\s*0/,'5.0')}}function queue(){if(pending)return;pending=true;requestAnimationFrame(run)}new MutationObserver(queue).observe(document.documentElement,{childList:true,subtree:true});queue()})();"""
+          open('/tmp/chk.js','w').write(js)
+          r=subprocess.run(['node','--check','/tmp/chk.js'],capture_output=True,text=True)
+          print('node',r.returncode,r.stderr[-200:])
+          if r.returncode!=0: sys.exit(1)
+          s=s.replace('</body>','<script id="qp-housekeeping-1712">'+js+'</script></body>',1)
+          open('index.html','w',encoding='utf-8').write(s)
+          open('tools/fix_contorni_1712d_report.txt','w').write('housekeeping observer aggiunto, greeting CSS, version contorni-fermi-1712-2, len '+str(len(s)))
+          print('ok',len(s))
+          PY
+          git config user.name fix
+          git config user.email fix@users.noreply.github.com
+          git add index.html tools/fix_contorni_1712d_report.txt
+          git diff --cached --quiet || git commit -m 'rifinitura contorni fermi 1712'
+          git push
