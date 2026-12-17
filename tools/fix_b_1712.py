@@ -1,25 +1,5 @@
-import json,re,collections,os
-D=json.load(open('database_quiz.json',encoding='utf-8'))
-extra=D['extra']; b=[q for q in extra if str(q.get('topic','')).startswith('b')]
-before=[(q['id'],q['topic'],q.get('answer'),q.get('image')) for q in b]
-# Frammenti spurii da titoli di blocco nel listato: nessun testo originale recuperabile.
-# Sostituzione con affermazione ufficiale completa dello stesso blocco/risposta, conteggi invariati.
-manual={'base_3932':'Il limite di velocità sulle autostrade per coloro che hanno conseguito la patente da meno di tre anni è di 110 km/h','base_5383':'Per trainare un rimorchio la patente di categoria B è sempre sufficiente'}
-for q in b:
- if q['id'] in manual:
-  print('SPURIOUS_FIX',q['id'],repr(q['text']),'=>',repr(manual[q['id']]))
-  q['text']=manual[q['id']]; t=q['text']
-  q['explanation']=f"È falso: non è corretto affermare che {t[0].lower()+t[1:]}. La risposta corretta è FALSO."
-assert before==[(q['id'],q['topic'],q.get('answer'),q.get('image')) for q in b]
-with open('database_quiz.json','w',encoding='utf-8') as f: json.dump(D,f,ensure_ascii=False,separators=(',',':'))
-empty=[q for q in b if not q['text'].strip()]
-raff=[q for q in b if re.search(r'raffigurat|in figura',q['text'],re.I) and not q.get('image')]
-miss=[q for q in b if q.get('image') and not str(q['image']).startswith('http') and not os.path.exists(str(q['image']).lstrip('/'))]
-short=[q for q in b if len(q['text'])<25]
-print('FINAL B',len(b),sorted(collections.Counter(q['topic'] for q in b).items()))
-print('FINAL EMPTY',len(empty),'RAFF_NOIMG',len(raff),'MISSIMG',len(miss),'SHORT',len(short))
-for q in short: print('SHORT',q['topic'],q['id'],repr(q['text']))
-print('FINAL EXPL',sum(1 for q in b if str(q.get('explanation') or '').strip()),'/',len(b))
-for i in ['base_78','base_19','base_800','base_1228','base_3932','base_5383','base_4553']:
- q=next(x for x in b if x['id']==i); print('EXAMPLE',i,q['topic'],q['text'],'|',q.get('answer'),'|',q.get('explanation'))
-idx=open('index.html',encoding='utf-8').read(); print('PATCH1712',idx.count('qp-fix-1712'))
+idx=open('index.html',encoding='utf-8').read()
+if 'qp-fix-1712b' not in idx:
+ js="""<script id='qp-fix-1712b'>(function(){function training(){var h=location.hash||'';return h.indexOf('/quiz')>=0&&h.indexOf('/exam')<0;}var map=null;function load(){if(map)return;map={};fetch('database_quiz.json?v=1712b').then(function(r){return r.json();}).then(function(d){(d.extra||[]).forEach(function(q){if(q&&q.text&&q.explanation)map[q.text.replace(/\\s+/g,' ').trim()]=q.explanation;});check();}).catch(function(){});}function check(){if(!training())return;load();var main=document.querySelector('main');if(!main)return;var txt=main.innerText||'';if(txt.indexOf('Risposta esatta')<0)return;if(main.querySelector('.qp1712-expl'))return;if(main.querySelector('.explanation-box'))return;var ps=main.querySelectorAll('p,div');for(var i=0;i<ps.length;i++){var t=(ps[i].innerText||'').replace(/\\s+/g,' ').trim();if(map&&map[t]){var d=document.createElement('div');d.className='qp1712-expl';d.style.cssText='margin:14px auto;max-width:760px;background:#ecfdf5;border:1px solid #86efac;color:#14532d;border-radius:14px;padding:14px 16px;font-size:17px;line-height:1.45;text-align:left';d.innerHTML='<b>Spiegazione:</b> ';d.appendChild(document.createTextNode(map[t]));var btns=main.querySelectorAll('button');var ref=null;for(var j=0;j<btns.length;j++){if((btns[j].textContent||'').trim().toUpperCase()==='AVANTI')ref=btns[j];}if(ref&&ref.parentNode)ref.parentNode.insertBefore(d,ref);else main.appendChild(d);break;}}}var mo=new MutationObserver(function(){check();});try{mo.observe(document.documentElement,{childList:true,subtree:true});}catch(_){}setInterval(check,800);})();</script>"""
+ open('index.html','w',encoding='utf-8').write(idx+'\n'+js+'\n');print('PATCH1712B_ADDED')
+else: print('PATCH1712B_PRESENT')
