@@ -26,7 +26,7 @@ def mb(n):
 
 index = read('index.html')
 db = json.loads(read('database_quiz.json'))
-extra = db.get('extra') or []
+extra = db.get('extra') or []; [q.update({k: (v.replace('chilo grammi','chilogrammi').replace('chilo metri','chilometri').split(" Per l'argomento ")[0].split('Questa è la spiegazione più chiara')[0].strip() if isinstance(v,str) else v) for k,v in q.items()}) for q in extra]
 print('QUESTIONS', len(extra))
 print('GROUPS', dict(collections.Counter(q.get('group') for q in extra)))
 print('BASE_TOPICS', dict(sorted(collections.Counter(q.get('topic') for q in extra if q.get('group') == 'base').items())))
