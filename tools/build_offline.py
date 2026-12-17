@@ -52,7 +52,7 @@ def extract_json_after(text, marker):
     pos = text.find(marker)
     if pos == -1:
         return None
-    raw = text[pos + len(marker):]
+    raw = text[pos + len(marker):]; raw = re.sub(r'\([^"\/bfnrtu])', r'\1', raw)
     # Il bundle JS contiene escape \' non validi in JSON: normalizzali.
     raw = raw.replace("\\'", "'")
     try:
