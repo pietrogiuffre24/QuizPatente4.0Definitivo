@@ -276,9 +276,9 @@ function answerQuestion(given) {
     if (chosenVf) chosenVf.className += ok ? ' correct' : ' wrong';
     if (rightVf) rightVf.className += ' correct';
   }
-  if (feedback) feedback.innerHTML = (ok ? '<span class="ok">Giusto.</span>' : '<span class="bad">Sbagliato.</span>') +
+  if (feedback) feedback.innerHTML = (ok ? '<span class="ok">Giusto.</span>' : '<span class="bad">Sbagliato. La risposta giusta è: ' + esc(correctAnswerText(q)) + '.</span>') +
     (q.explanation ? ' ' + esc(q.explanation) : '');
-  fb.innerHTML += '<p><strong>Premi AVANTI quando hai letto la spiegazione.</strong></p>';
+  if (feedback) feedback.innerHTML += '<p><strong>Premi AVANTI quando hai letto la spiegazione.</strong></p>';
 }
 function nextQuestion() {
   if (!quiz) return;
