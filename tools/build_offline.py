@@ -53,7 +53,7 @@ def extract_json_after(text, marker):
     if pos == -1:
         return None
     raw = text[pos + len(marker):]
-    raw = re.sub(BS + 'x([0-9a-fA-F]{2})', lambda m: chr(int(m.group(1), 16)), raw)
+    raw = re.sub(re.escape(BS) + 'x([0-9a-fA-F]{2})', lambda m: chr(int(m.group(1), 16)), raw)
     raw = raw.replace(BS + "'", "'")
     try:
         value, _ = json.JSONDecoder().raw_decode(raw)
