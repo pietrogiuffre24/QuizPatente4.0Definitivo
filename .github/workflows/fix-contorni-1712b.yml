@@ -1,0 +1,82 @@
+name: fix-contorni-1712b
+on:
+  push:
+    paths: ['.github/workflows/fix-contorni-1712b.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'PY'
+          import re,sys,subprocess,hashlib
+          s=open('index.html',encoding='utf-8').read()
+          orig=s;rep=[]
+          def p(*a): rep.append(' '.join(str(x) for x in a))
+          p('before len',len(s),'sha',hashlib.sha256(s.encode()).hexdigest()[:16])
+          for t in ['setInterval','requestAnimationFrame','MutationObserver','qp-','border']:
+              p('before count',t,s.count(t))
+          ids=['qp-clean-style','qp-min-style','qp-min','qp-clean-off','qp-topic-tiles-v3','qp-topic-tiles-style','qp-topic-tiles-v2','qp-fix-1612-style','qp-fix-1612','qp-button-text']
+          for i in ids:
+              pat=r'<(style|script)[^>]*id="'+re.escape(i)+r'"[^>]*>.*?</\1>'
+              s,n=re.subn(pat,'',s,flags=re.S)
+              p('removed block',i,n)
+              if n!=1: print('FAIL id',i,n);sys.exit(1)
+          removed=0
+          for m in reversed(list(re.finditer(r'<script([^>]*)>(.*?)</script>',s,re.S|re.I))):
+              if 'QUIZ PER ARGOMENTO' in m.group(2) and 'setInterval(f,300)' in m.group(2):
+                  s=s[:m.start()]+s[m.end():];removed+=1;p('removed unnamed topic timer len',len(m.group(2)))
+          if removed!=1: print('FAIL topic timer',removed);sys.exit(1)
+          s,n=re.subn(r"[^;{}]*\.style\.[A-Za-z]+=[^;]*cats\[k\][^;]*;",'',s);p('removed cats style statements',n)
+          s,n=re.subn(r"b\.querySelectorAll\('\*'\)\.forEach\(function\(el\)\{el\.style\.color='#14532d'\}\);?",'',s);p('removed cats descendant color',n)
+          s,n=re.subn(r"var cats=\{[^}]*\};",'',s);p('removed cats map',n)
+          if '4px solid' in s or 'cats[k]' in s: print('FAIL cats remain');sys.exit(1)
+          PAL=['#e11d48','#f97316','#d97706','#16a34a','#0284c7','#7c3aed','#db2777','#0891b2']
+          TOP=['#dc2626','#ca8a04','#16a34a','#ea580c','#0284c7','#9333ea']
+          css=[]
+          css.append('.animate-rise{animation:none!important;opacity:1!important;transform:none!important}')
+          css.append('.card-silver{transition:none!important}')
+          base='button[data-testid^="category-card-"],button[data-testid^="license-card-"],button[data-testid^="topic-card-"]'
+          css.append(base+'{background:#fff!important;color:#111!important;border:1.5px solid #16a34a!important;transition:none!important;animation:none!important;opacity:1!important;-webkit-tap-highlight-color:transparent}')
+          css.append(base.replace(',', ' *,')+' *{color:#111!important;transition:none!important;animation:none!important;opacity:1!important;visibility:visible!important}')
+          css.append('button[data-testid^="category-card-"]>span:first-child{display:none!important}')
+          css.append('button[data-testid^="topic-card-"]{font-size:13px!important}')
+          css.append('button[data-testid^="topic-card-"] h3{font-size:15px!important;line-height:1.15!important}')
+          for idx,col in enumerate(PAL):
+              for kind in ['category-card-','license-card-']:
+                  css.append(f'button[data-testid^="{kind}"]:nth-of-type(8n+{idx+1}){{border-color:{col}!important}}')
+          for idx,col in enumerate(TOP):
+              css.append(f'button[data-testid^="topic-card-"]:nth-of-type(6n+{idx+1}){{border-color:{col}!important}}')
+          exact=[('category-card-amab',PAL[0]),('category-card-superiori',PAL[1]),('category-card-cqc',PAL[2]),('category-card-cap',PAL[3]),('category-card-nautica',PAL[4]),('category-card-revisione',PAL[5]),('category-card-revisioni',PAL[5]),('license-card-am',PAL[0]),('license-card-a1',PAL[1]),('license-card-a2',PAL[2]),('license-card-a',PAL[3]),('license-card-b1',PAL[4]),('license-card-b',PAL[5]),('license-card-AM',PAL[0]),('license-card-A1',PAL[1]),('license-card-A2',PAL[2]),('license-card-A',PAL[3]),('license-card-B1',PAL[4]),('license-card-B',PAL[5])]
+          for tid,col in exact:
+              css.append(f'button[data-testid="{tid}"]{{border-color:{col}!important}}')
+          for n in range(1,61):
+              col=TOP[(n-1)%6]
+              css.append(f'button[data-testid="topic-card-{n}"],button[data-testid="topic-card-{n:02d}"],button[data-testid="topic-card-t{n}"]{{border-color:{col}!important}}')
+          head='<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="qp-version" content="contorni-fermi-1712-1"><style id="qp-contorni-fermi-1712">'+''.join(css)+'</style>'
+          if '</head>' not in s or 'qp-contorni-fermi-1712' in s: print('FAIL head');sys.exit(1)
+          s=s.replace('</head>',head+'</head>',1)
+          fails=[]
+          for m in re.finditer(r'<script([^>]*)>(.*?)</script>',s,re.S|re.I):
+              attrs,body=m.group(1),m.group(2)
+              if 'type=' in attrs or len(body)>25000 or not body.strip(): continue
+              open('/tmp/chk.js','w',encoding='utf-8').write(body)
+              r=subprocess.run(['node','--check','/tmp/chk.js'],capture_output=True,text=True)
+              if r.returncode!=0: fails.append((attrs.strip()[:80],len(body),r.stderr[:300]))
+          p('node check fails',fails)
+          if fails: print('FAIL node',fails);sys.exit(1)
+          for t in ['setInterval','requestAnimationFrame','MutationObserver','qp-','border','qp-min','qp-fix-1612','qp-button-text']:
+              p('after count',t,s.count(t))
+          p('after len',len(s),'delta',len(s)-len(orig),'sha',hashlib.sha256(s.encode()).hexdigest()[:16])
+          open('index.html','w',encoding='utf-8').write(s)
+          open('tools/fix_contorni_1712_report.txt','w',encoding='utf-8').write('\n'.join(rep))
+          print('\n'.join(rep))
+          PY
+          git config user.name fix
+          git config user.email fix@users.noreply.github.com
+          git add index.html tools/fix_contorni_1712_report.txt
+          git diff --cached --quiet || git commit -m 'fix contorni fermi 1712'
+          git push
