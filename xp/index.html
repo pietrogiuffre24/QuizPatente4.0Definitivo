@@ -163,7 +163,7 @@ function topicStats(topicId) {
 }
 function showCategory() {
   var lic = currentLicense, g = LABELS.groups[lic.group];
-  var examCount = (lic.group === 'nautica' || lic.group === 'cap') ? 20 : 30;
+  var examCount = lic.count || 30;
   var html = '<div class="card" style="border-top:8px solid ' + esc(lic.color || '#008c45') + '"><h2>' + esc(lic.name) + '</h2>' +
     '<p>' + esc(lic.sub || '') + ' - ' + groupCount(lic.group) + ' domande</p>' +
     '<button class="big" onclick="startExam()">Scheda / simulazione (' + examCount + ' domande)</button>' +
@@ -173,7 +173,7 @@ function showCategory() {
       var sec = g.sections[i];
       html += '<div class="card" style="border-left:8px solid ' + esc(sec.color || lic.color || '#008c45') + '"><h2>' + esc(sec.name) + '</h2>';
       for (var j = 0; j < sec.topics.length; j++) {
-        var t = sec.topics[j], st = topicStats(t.id);
+        var t = sec.topics[j]; if (lic.topics && lic.topics.length && lic.topics.indexOf(t.id) === -1) continue; var st = topicStats(t.id);
         html += '<button class="topic" onclick="startTopic(\'' + t.id + '\')">' + esc(t.name) +
           '<small>' + st.answered + '/' + t.count + ' risposte - ' + st.correct + ' giuste</small></button>';
       }
@@ -200,8 +200,8 @@ function shuffled(list) {
   return out;
 }
 function startExam() {
-  var count = (currentLicense.group === 'nautica' || currentLicense.group === 'cap') ? 20 : 30;
-  var qs = shuffled(DATA[currentLicense.group] || []).slice(0, count);
+  var count = currentLicense.count || 30;
+  var pool = DATA[currentLicense.group] || []; if (currentLicense.topics && currentLicense.topics.length) { var filtered = []; for (var pi = 0; pi < pool.length; pi++) if (currentLicense.topics.indexOf(pool[pi].topic) !== -1) filtered.push(pool[pi]); if (filtered.length) pool = filtered; } var qs = shuffled(pool).slice(0, count);
   quiz = { mode: 'exam', topic: '', questions: qs, index: 0, answers: [], locked: false };
   showQuestion();
 }
@@ -305,7 +305,7 @@ function finishQuiz() {
   var errors = answered - correct;
   var html = '<div class="card"><h2>Fine</h2><p>Risposte: <b>' + answered + '</b> - Giuste: <b>' + correct + '</b> - Errori: <b>' + errors + '</b></p>';
   if (quiz.mode === 'exam') {
-    var maxErrors = quiz.questions.length <= 20 ? 2 : 3;
+    var maxErrors = (currentLicense.maxErr != null ? currentLicense.maxErr : (quiz.questions.length <= 20 ? 2 : 3));
     var passed = errors <= maxErrors;
     var exam = {
       id: 'xp-' + new Date().getTime(), date: new Date().toISOString(),
