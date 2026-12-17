@@ -1,0 +1,34 @@
+before len 1478856 sha cd2bb65ce6edf6d3
+before count setInterval 24
+before count requestAnimationFrame 4
+before count MutationObserver 4
+before count qp- 134
+cats exact removed b.style.border='4px solid '+cats[k]; 1
+cats exact removed if(h)h.style.color=cats[k] 1
+cats exact removed b.querySelectorAll('*').forEach(function 1
+cats map removed 1
+sync block node check 0 
+removed block qp-clean-style 886
+removed block qp-min-style 4247
+removed block qp-min 4536
+removed block qp-clean-off 2110
+removed block qp-topic-tiles-v3 499
+removed block qp-button-text 340
+removed unnamed topic timer 852
+removed block qp-topic-tiles-style 788
+removed block qp-topic-tiles-v2 1114
+removed block qp-fix-1612-style 133
+removed block qp-fix-1612 7282
+seen ids ['qp-button-text', 'qp-clean-off', 'qp-clean-style', 'qp-fix-1612', 'qp-fix-1612-style', 'qp-min', 'qp-min-style', 'qp-topic-tiles-style', 'qp-topic-tiles-v2', 'qp-topic-tiles-v3'] topic_timer 1 cats_fixed 1
+remaining border timer block  3223  (function(){   var memDB = null;   try {     var origGet = Storage.prototype.getItem; var origSet = Storage.prototype.setItem; var persistD
+remaining border timer block  8855  (function(){ const DB="https://"+"quizpatente4-default-rtdb.europe-west1."+"firebasedatabase.app/qp40"; let dev=localStorage.getItem("qp40_
+remaining border timer block  8769 (function(){try{var DB="https://quizpatente4-default-rtdb.europe-west1.firebasedatabase.app/qp40";function norm(s){return String(s||"").trim
+remaining border timer block id='qp-fix-1712b' 1550 (function(){function training(){var h=location.hash||'';return h.indexOf('/quiz')>=0&&h.indexOf('/exam')<0;}var map=null;function load(){if(
+after count setInterval 18
+after count requestAnimationFrame 2
+after count MutationObserver 4
+after count qp- 63
+after count qp-min 0
+after count qp-fix-1612 0
+after count qp-button-text 0
+after len 1468206 delta -10650 sha b5a276781be573a5
