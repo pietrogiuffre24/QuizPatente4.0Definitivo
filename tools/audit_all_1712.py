@@ -4,34 +4,40 @@ db=json.load(open(os.path.join(ROOT,'database_quiz.json'),encoding='utf-8'))
 qs=db.get('extra') or []
 print('TOTAL',len(qs))
 print('GROUPS',collections.Counter(q.get('group') for q in qs))
-print('TOPICS',collections.Counter((q.get('group'),q.get('topic')) for q in qs))
-BAD_END={'il','lo','la','i','gli','le','un','uno','una','di','a','da','in','con','su','per','tra','fra','e','o','che','del','della','dei','delle','al','alla','ai','alle','nel','nella','nei','nelle','sul','sulla','sui','sulle','dal','dalla','è','sono','deve','devono','può','possono','non','si','come','quando','dove','quale','quali','questo','questa','questi','queste','suo','sua','loro','anche','più','meno','molto','tutto','tutti','ogni','altro','altra','stesso','stessa','primo','secondo','ordine','veicolo','veicoli'}
+BAD={'il','lo','la','i','gli','le','un','uno','una','di','a','da','in','con','su','per','tra','fra','e','o','che','del','della','dei','delle','al','alla','ai','alle','nel','nella','nei','nelle','sul','sulla','sui','sulle','dal','dalla','è','sono','deve','devono','può','possono','non','si','come','quando','dove','quale','quali','questo','questa','suo','sua','anche','più','meno','ogni','altro','altra'}
 def words(s): return re.findall(r"[A-Za-zÀ-ÿ']+",s.lower())
-def suspicious(q):
-    t=(q.get('text') or '').strip(); w=words(t); reasons=[]
-    if len(t)<15: reasons.append('empty_short')
-    if w and w[-1] in BAD_END: reasons.append('bad_end:'+w[-1])
-    if t and t[-1] not in '.?!:;)"' and len(t)>40 and w and w[-1] in BAD_END: reasons.append('no_terminal')
-    if 'secondo l\'ordine' in t.lower(): reasons.append('ordine')
-    return reasons
-def fig_mention(t): return bool(re.search(r'raffigurat|in figura|nella figura|della figura|figura rappresenta|incrocio rappresentato|segnale raffigurato|pannello raffigurato',t,re.I))
-def img_ok(q):
+def susp(q):
+    t=(q.get('text') or '').strip(); w=words(t); r=[]
+    if len(t)<15: r.append('empty_short')
+    if w and w[-1] in BAD: r.append('bad_end:'+w[-1])
+    if t.endswith((',',';',':','(')): r.append('ends_punct')
+    if t.count('(')>t.count(')'): r.append('unclosed_paren')
+    if "secondo l'ordine il veicolo" in t.lower(): r.append('ordine_veicolo')
+    return r
+def fig(t): return bool(re.search(r'raffigurat|in figura|nella figura|della figura|incrocio rappresentato',t,re.I))
+def imgok(q):
     im=q.get('image')
-    if not im: return False
-    p=os.path.join(ROOT,str(im).lstrip('/'))
-    return os.path.exists(p)
-stats={}; examples=[]
+    return bool(im) and os.path.exists(os.path.join(ROOT,str(im).lstrip('/')))
+stats={}; ex=[]
 for q in qs:
-    g=q.get('group') or '?'; s=stats.setdefault(g,collections.Counter()); s['total']+=1
-    r=suspicious(q)
-    if r: s['truncated_suspect']+=1; examples.append((g,q,r))
-    t=q.get('text') or ''
-    if fig_mention(t) and not q.get('image'): s['fig_mention_no_image']+=1; examples.append((g,q,['fig_no_image']))
-    if q.get('image') and not img_ok(q): s['image_missing_file']+=1; examples.append((g,q,['image_missing:'+str(q.get('image'))]))
-    if not (q.get('explanation') or '').strip() or len((q.get('explanation') or '').strip())<20: s['explanation_missing_short']+=1
-    if q.get('type')=='mc' and (not q.get('options') or any(not str(o).strip() for o in q.get('options') or [])): s['options_bad']+=1
+    g=q.get('group') or '?'; s=stats.setdefault(g,collections.Counter()); s['total']+=1; r=susp(q)
+    if r: s['truncated']+=1; ex.append((g,q,r))
+    if fig(q.get('text') or '') and not q.get('image'): s['fig_no_image']+=1; ex.append((g,q,['fig_no_image']))
+    if q.get('image') and not imgok(q): s['image_missing']+=1
+    if len((q.get('explanation') or '').strip())<20: s['expl_missing']+=1
 for g in sorted(stats): print('STAT',g,dict(stats[g]))
-print('B14_FIRST')
-for q in [x for x in qs if x.get('topic')=='b14'][:5]: print(json.dumps(q,ensure_ascii=False))
-print('EXAMPLES',len(examples))
-for g,q,r in examples[:300]: print('EX',g,q.get('topic'),q.get('id'),r,'ans=',q.get('answer'),'img=',q.get('image'),'text=',(q.get('text') or '')[:260])
+print('ORDINE_SEARCH')
+for q in qs:
+    if "secondo l'ordine" in (q.get('text') or '').lower(): print(json.dumps(q,ensure_ascii=False))
+print('B14_FIRST3')
+for q in [x for x in qs if x.get('topic')=='b14'][:3]: print(json.dumps(q,ensure_ascii=False))
+print('IMAGE_MISSING_EXAMPLES')
+c=collections.Counter()
+for q in qs:
+    if q.get('image') and not imgok(q) and c[q.get('group')]<5: c[q.get('group')]+=1; print('IMGEX',q.get('group'),q.get('topic'),q.get('id'),q.get('image'),(q.get('text') or '')[:160])
+print('EXPL_EXAMPLES')
+c=collections.Counter()
+for q in qs:
+    if len((q.get('explanation') or '').strip())<20 and c[q.get('group')]<3: c[q.get('group')]+=1; print('EXPLEX',q.get('group'),q.get('topic'),q.get('id'),repr(q.get('explanation')),(q.get('text') or '')[:160])
+print('EXAMPLES',len(ex))
+for g,q,r in ex[:400]: print('EX',g,q.get('topic'),q.get('id'),r,'ans=',q.get('answer'),'img=',q.get('image'),'text=',(q.get('text') or '')[:300])
