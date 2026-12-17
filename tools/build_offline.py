@@ -35,7 +35,7 @@ print('MC_SAMPLE', json.dumps([q for q in extra if q.get('type') == 'mc'][:1], e
 os.makedirs(PKG + '/img/nautica-web', exist_ok=True)
 from PIL import Image
 ok, fail = [], []
-for n in range(1, 60):
+for n in range(1, 81):
     dest = '%s/img/nautica-web/figura-%d.png' % (PKG, n)
     url = 'https://ialacolreg.com/images/official-banks/it-patente-nautica/figura-%d.webp' % n
     try:
@@ -166,7 +166,7 @@ for group in sorted(valid_groups):
     for q in extra:
         if q.get('group') != group:
             continue
-        image = q.get('image') or ''
+        image = q.get('image') or ''; _fm = re.match(r'figura\s+(\d+)$', str(image)); image = ('img/nautica-web/figura-%s.png' % _fm.group(1)) if _fm else image
         if group == 'nautica':
             num = fig_by_id.get(q.get('id')) or fig_by_options.get(norm_options(q.get('options')))
             if not num and q.get('topic') == 'n5':
