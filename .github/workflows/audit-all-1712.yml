@@ -1,6 +1,8 @@
 name: Audit all questions 1712
 on:
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   audit:
     runs-on: ubuntu-latest
@@ -10,3 +12,9 @@ jobs:
         with:
           python-version: '3.12'
       - run: python tools/audit_all_1712.py
+      - name: Commit data fixes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add database_quiz.json
+          if git diff --cached --quiet; then echo "No data changes"; else git commit -m "Fix truncated incroci question and corsia B figure" && git push; fi
