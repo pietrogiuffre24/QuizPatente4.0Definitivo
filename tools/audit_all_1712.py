@@ -1,28 +1,28 @@
-import json,collections,re,os
+import json,collections,os
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-qs=json.load(open(os.path.join(ROOT,'database_quiz.json'),encoding='utf-8')).get('extra') or []
-idx=open(os.path.join(ROOT,'index.html'),encoding='utf-8',errors='ignore').read()
-files=[]
-for dp,dn,fn in os.walk(ROOT):
-    dn[:]=[d for d in dn if d!='.git']
-    for f in fn: files.append(os.path.relpath(os.path.join(dp,f),ROOT).replace(os.sep,'/'))
-fset=set(files); figmap=set(re.findall(r'"([0-9a-f]{8}-[0-9a-f-]{27,})":"https://ialacolreg',idx))
-BAD={'di','che','alle','per','il','ordine','se','da','la','con','del','una','seguenti','le','su','un','nel','alla','come','quando','non','gli','della','dei','veicoli','veicolo','altro','altra','a','e','o','in'}
-def words(s): return re.findall(r"[A-Za-z\u00c0-\u00ff']+",s.lower())
-def fig(t): return bool(re.search(r'raffigurat|in figura|nella figura|della figura|figura \d|disegno rappresentato',t,re.I))
-print('TOTAL',len(qs))
-for g in sorted(set(q.get('group') for q in qs)):
-    sub=[q for q in qs if q.get('group')==g]
-    print('GROUP',g,'total',len(sub),'topics',sorted(collections.Counter(q.get('topic') for q in sub).items()))
-    print('GROUPDEF',g,'fig_no_image',sum(1 for q in sub if fig(q.get('text') or '') and not q.get('image')),'fig_no_image_uncovered',sum(1 for q in sub if fig(q.get('text') or '') and not q.get('image') and q.get('id') not in figmap),'image_missing_file',sum(1 for q in sub if q.get('image') and str(q.get('image')) not in fset),'expl_missing',sum(1 for q in sub if len((q.get('explanation') or '').strip())<20))
-cand=[]
-for q in qs:
-    t=(q.get('text') or '').strip(); w=words(t)
-    if q.get('type')!='mc' and w and w[-1] in BAD and not re.search(r'[0-9%.)]$',t) and not re.search(r'categoria [A-Z]$',t): cand.append(q)
-print('TRUNC_CAND',len(cand),collections.Counter(q.get('group') for q in cand))
-for q in cand: print('TC',q.get('group'),q.get('topic'),q.get('id'),'ans=',q.get('answer'),'img=',q.get('image'),'txt=',repr(q.get('text')))
-for q in qs:
-    if fig(q.get('text') or '') and not q.get('image') and q.get('id') not in figmap: print('FNUN',q.get('group'),q.get('topic'),q.get('id'),repr(q.get('text')))
-for q in qs:
-    if q.get('image') and str(q.get('image')) not in fset and q.get('group')!='rcqc': print('IMMISS',q.get('group'),q.get('topic'),q.get('id'),q.get('image'),repr(q.get('text')))
-print('AUDIT8_DONE')
+path=os.path.join(ROOT,'database_quiz.json')
+db=json.load(open(path,encoding='utf-8')); qs=db.get('extra') or []
+assert len(qs)==23883, len(qs)
+counts=collections.Counter((q.get('group'),q.get('topic')) for q in qs)
+assert counts[('base','b02')]==662 and counts[('base','b03')]==225 and counts[('base','b04')]==514 and counts[('base','b05')]==443, counts
+by={q.get('id'):q for q in qs}
+q=by['base_4510']
+print('BEFORE4510',q.get('topic'),q.get('answer'),q.get('image'),repr(q.get('text')))
+assert q.get('topic')=='b14' and q.get('answer') is False and '637' in str(q.get('image'))
+q['text']='Nell\u2019attraversare l\u2019incrocio in figura i veicoli D e L transitano contemporaneamente, prima del veicolo A'
+q['explanation']='\u00c8 falso: non \u00e8 corretto affermare che nell\u2019attraversare l\u2019incrocio in figura i veicoli D e L transitano contemporaneamente, prima del veicolo A.'
+for qid in ['base_3598','base_3606']:
+    q=by[qid]; print('BEFORE',qid,q.get('topic'),q.get('answer'),q.get('image'),repr(q.get('text')))
+    assert 'corsia B' in (q.get('text') or '')
+    q['image']='img/base/figura_565.png'
+assert os.path.exists(os.path.join(ROOT,'img/base/figura_565.png'))
+assert os.path.exists(os.path.join(ROOT,'img/base/figura_637.png'))
+with open(path,'w',encoding='utf-8') as f: json.dump(db,f,ensure_ascii=False,separators=(',',':'))
+db2=json.load(open(path,encoding='utf-8')); qs2=db2.get('extra') or []
+assert len(qs2)==23883
+c2=collections.Counter((q.get('group'),q.get('topic')) for q in qs2)
+assert c2[('base','b02')]==662 and c2[('base','b03')]==225 and c2[('base','b04')]==514 and c2[('base','b05')]==443
+by2={q.get('id'):q for q in qs2}
+print('AFTER4510',repr(by2['base_4510'].get('text')),repr(by2['base_4510'].get('explanation')))
+print('AFTERCORSIA',by2['base_3598'].get('image'),by2['base_3606'].get('image'))
+print('FIX_OK total',len(qs2),'groups',collections.Counter(q.get('group') for q in qs2))
