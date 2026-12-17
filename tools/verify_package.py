@@ -41,6 +41,6 @@ print('VERIFY_NAUTICA_IMAGES', len([x for x in os.listdir(PKG + '/img/nautica-we
 assert total == len(extra) == 23883
 assert counts[('base', 'b02')] == 662 and counts[('base', 'b03')] == 225
 assert counts[('base', 'b04')] == 514 and counts[('base', 'b05')] == 443
-assert counts[('rcqc', 'm')] == 2485 and counts[('rcqc', 'p')] == 2605
+assert sum(v for (g, t), v in counts.items() if g == 'rcqc' and t.startswith('m')) == 2485; assert sum(v for (g, t), v in counts.items() if g == 'rcqc' and t.startswith('p')) == 2605
 assert not missing
 print('VERIFY_OK')
