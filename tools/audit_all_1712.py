@@ -1,31 +1,29 @@
 import json,collections,re,os
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 qs=json.load(open(os.path.join(ROOT,'database_quiz.json'),encoding='utf-8')).get('extra') or []
-files=[]
-for dp,dn,fn in os.walk(ROOT):
-    dn[:]=[d for d in dn if d!='.git']
-    for f in fn: files.append(os.path.relpath(os.path.join(dp,f),ROOT).replace(os.sep,'/'))
-fset=set(files)
-STRONG={'di','che','alle','per','il','ordine','se','da','la','con','del','una','seguenti','le','su','un','nel','alla','come','quando','non','gli','della','dei'}
-def words(s): return re.findall(r"[A-Za-z\u00c0-\u00ff']+",s.lower())
-def norm(s): return re.sub(r'\s+',' ',(s or '').replace('\u2019',"'").strip().lower())
-texts=[norm(q.get('text')) for q in qs]
-strong=[]
-for q in qs:
-    t=(q.get('text') or '').strip(); w=words(t)
-    if q.get('type')!='mc' and w and w[-1] in STRONG: strong.append(q)
-print('STRONG2',len(strong),collections.Counter(q.get('group') for q in strong))
-for q in strong:
-    nt=norm(q.get('text')); longer=[qs[i].get('id')+':'+(qs[i].get('text') or '') for i,x in enumerate(texts) if x!=nt and x.startswith(nt)][:3]
-    print('S2',q.get('group'),q.get('topic'),q.get('id'),'ans=',q.get('answer'),'img=',q.get('image'),'txt=',repr(q.get('text')),'longer=',longer)
-def fig(t): return bool(re.search(r'raffigurat|in figura|nella figura|della figura|figura \d|incrocio rappresentato',t,re.I))
-for q in qs:
-    if fig(q.get('text') or '') and not q.get('image'):
-        m=re.search(r'figura (\d+)',q.get('text') or '',re.I); cand='img/nautica/figura_'+m.group(1)+'.png' if m else ''
-        print('FN2',q.get('group'),q.get('topic'),q.get('id'),'cand=',cand,cand in fset,'txt=',repr(q.get('text')))
-for q in qs:
-    if q.get('image') and str(q.get('image')) not in fset and q.get('group')!='rcqc': print('IM2',q.get('group'),q.get('topic'),q.get('id'),'img=',q.get('image'),'txt=',repr(q.get('text')))
 idx=open(os.path.join(ROOT,'index.html'),encoding='utf-8',errors='ignore').read()
-for a,b in [(0,7000),(1407000,1426000),(1451000,1458000),(1472500,1475784)]:
-    for i in range(a,min(b,len(idx)),1800): print('CHUNK',i,repr(idx[i:i+1800]))
-print('AUDIT5_DONE')
+xp=open(os.path.join(ROOT,'xp/index.html'),encoding='utf-8',errors='ignore').read()
+for name,s in [('index',idx),('xp',xp)]:
+    for ph in ['attraversare','incrocio in figura','corsia B','sprite','revisione-cqc','qpFixNative','slice(0,50)','slice(0, 50)','substring(0,50)','__c=','__c =']:
+        pos=[m.start() for m in re.finditer(re.escape(ph),s)]
+        print('PHRASE',name,ph,len(pos),pos[:10])
+        for i in pos[:3]: print('PCTX',name,ph,repr(s[max(0,i-260):i+420].replace(chr(10),' ')))
+for q in qs:
+    t=(q.get('text') or '').lower()
+    if 'attraversare' in t and 'incrocio' in t: print('ATTRAV',q.get('group'),q.get('topic'),q.get('id'),'ans=',q.get('answer'),'img=',q.get('image'),'txt=',repr(q.get('text')))
+for q in qs:
+    t=(q.get('text') or '').lower()
+    if 'corsia b' in t or ('corsia' in t and q.get('topic')=='b06'): print('CORSIA',q.get('group'),q.get('topic'),q.get('id'),'ans=',q.get('answer'),'img=',q.get('image'),'txt=',repr(q.get('text')))
+figmap=set(re.findall(r'"([0-9a-f]{8}-[0-9a-f-]{27,})":"https://ialacolreg',idx))
+print('FIGMAP_KEYS',len(figmap))
+def fig(t): return bool(re.search(r'raffigurat|in figura|nella figura|della figura|figura \d|incrocio rappresentato',t,re.I))
+fn=[q for q in qs if fig(q.get('text') or '') and not q.get('image')]
+print('FN_COVERED',collections.Counter((q.get('group'),q.get('id') in figmap) for q in fn))
+for q in fn:
+    if q.get('id') not in figmap: print('FN_UNCOV',q.get('group'),q.get('topic'),q.get('id'),repr(q.get('text')))
+print('TOPIC_SAMPLES')
+for g in sorted(set(q.get('group') for q in qs)):
+    for top in sorted(set(q.get('topic') for q in qs if q.get('group')==g)):
+        q=next(x for x in qs if x.get('group')==g and x.get('topic')==top)
+        print('TS',g,top,'n=',sum(1 for x in qs if x.get('group')==g and x.get('topic')==top),'id=',q.get('id'),'img=',q.get('image'),'txt=',repr((q.get('text') or '')[:110]))
+print('AUDIT6_DONE')
