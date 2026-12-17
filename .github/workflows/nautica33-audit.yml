@@ -10,57 +10,33 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Verifica mappa e tavola
+      - name: OCR listato MIT
         run: |
-          pip install -q pillow
+          sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr-ita > /dev/null
+          pip install -q pypdf pillow pytesseract
           python3 - <<'PY'
-          import re,json,urllib.request,io,html
-          from PIL import Image,ImageDraw
-          out=[]
-          def p(*a): out.append(' '.join(str(x) for x in a))
-          def get(u):
-              req=urllib.request.Request(u,headers={'User-Agent':'Mozilla/5.0'})
-              return urllib.request.urlopen(req,timeout=30).read()
-          # sitemap banca figure
-          urls=[]
-          for su in ['https://ialacolreg.com/sitemap.xml','https://ialacolreg.com/it/sitemap.xml','https://ialacolreg.com/sitemap_index.xml']:
-              try:
-                  t=get(su).decode('utf-8','ignore'); p('SITEMAP',su,len(t))
-                  urls+=re.findall(r'<loc>([^<]+)</loc>',t)
-              except Exception as e: p('SITEMAP ERR',su,e)
-          # eventuali sitemap figlie
-          child=[u for u in urls if u.endswith('.xml')]
-          for su in child[:20]:
-              try:
-                  t=get(su).decode('utf-8','ignore'); urls+=re.findall(r'<loc>([^<]+)</loc>',t)
-              except Exception as e: p('CHILD ERR',su,e)
-          nau=[u for u in sorted(set(urls)) if 'nautica' in u]
-          p('URL nautica',len(nau))
-          for u in nau: p('URL',u)
-          # cerca Figura N nelle pagine nautica
-          for u in nau:
-              if not any(k in u for k in ['quiz','colreg','manovra','sicurezza','motori','teoria']): continue
-              try:
-                  t=get(u).decode('utf-8','ignore')
-                  figs=re.findall(r'figura-(\d+)\.webp|Figura\s*(\d+)',t)
-                  p('PAGE',u,'len',len(t),'figs',[a or b for a,b in figs][:80])
-              except Exception as e: p('PAGE ERR',u,e)
-          # tavola figure proposte
-          nums=[19,23,27,29]+list(range(34,58))
-          cols=4; cell=360; rows=(len(nums)+cols-1)//cols
-          sheet=Image.new('RGB',(cols*cell,rows*cell),'white'); d=ImageDraw.Draw(sheet)
-          for k,n in enumerate(nums):
-              data=get(f'https://ialacolreg.com/images/official-banks/it-patente-nautica/figura-{n}.webp')
-              im=Image.open(io.BytesIO(data)).convert('RGB'); p('FIG',n,im.size,len(data))
-              im.thumbnail((cell-10,cell-30))
-              x=(k%cols)*cell; y=(k//cols)*cell
-              sheet.paste(im,(x+5,y+25)); d.text((x+10,y+5),f'FIGURA {n}',fill='red')
-          sheet.save('audit-figure33.png')
-          open('audit-nautica33.txt','w',encoding='utf-8').write('\n'.join(out))
-          print('ok')
+          import urllib.request,io,re,json
+          from pypdf import PdfReader
+          import pytesseract
+          url='https://www.mit.gov.it/nfsmitgov/files/media/normativa/2022-02/ALLEGATO%20A%20DD%2010%20DEL%2025GEN2022.pdf'
+          req=urllib.request.Request(url,headers={'User-Agent':'Mozilla/5.0'})
+          data=urllib.request.urlopen(req,timeout=60).read()
+          rd=PdfReader(io.BytesIO(data))
+          out=[f'pages {len(rd.pages)} bytes {len(data)}']
+          for pi,page in enumerate(rd.pages):
+              imgs=list(page.images)
+              if not imgs: continue
+              im=imgs[0].image.convert('RGB')
+              if pi==0: out.append(f'page image size {im.size} images {len(imgs)}')
+              small=im.copy(); small.thumbnail((1200,1700))
+              t=pytesseract.image_to_string(small,lang='ita')
+              out.append(f'\n=== PAGE {pi+1} ===')
+              out.append(t)
+          open('audit-mit-ocr.txt','w',encoding='utf-8').write('\n'.join(out))
+          print('done')
           PY
           git config user.name github-actions
           git config user.email github-actions@github.com
-          git add audit-nautica33.txt audit-figure33.png
-          git diff --cached --quiet || git commit -m "Verifica mappa figure e tavola"
+          git add audit-mit-ocr.txt
+          git diff --cached --quiet || git commit -m "OCR listato MIT allegato A"
           git push
