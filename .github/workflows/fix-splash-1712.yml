@@ -1,0 +1,58 @@
+name: fix-splash-1712
+on:
+  push:
+    paths: ['.github/workflows/fix-splash-1712.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'PY'
+          import re,sys,json,subprocess
+          s=open('index.html',encoding='utf-8').read();rep=[]
+          def p(*a): rep.append(' '.join(str(x) for x in a))
+          for old,new in [('Quiz Patente 4.0','Quiz Patente 5.0'),('QUIZ PATENTE 4.0','QUIZ PATENTE 5.0'),('QUIZAPP 4.0','QUIZAPP 5.0'),('QuizApp 4.0','QuizApp 5.0'),('Quiz patente 4.0','Quiz patente 5.0')]:
+              p('phrase',old,s.count(old));s=s.replace(old,new)
+          # gate block: dark blue overlay -> white/green, only in block with Verifica link personale
+          out=[];last=0;gate=0
+          for m in re.finditer(r'<script([^>]*)>(.*?)</script>',s,re.S|re.I):
+              body=m.group(2);out.append(s[last:m.start()]);last=m.end()
+              if 'Verifica link personale' in body:
+                  i=body.find('Verifica link personale');p('gate ctx',body[max(0,i-700):i+300].replace('\n',' '))
+                  for dark in ['#0f172a','#111827','#0b1220','#020617','#1e293b','#0a1628','#101828','#0d1b2e','#12233d','#0b1f3a']:
+                      if dark in body: p('gate dark replaced',dark,body.count(dark));body=body.replace(dark,'#ffffff')
+                  body=body.replace("color:#fff","color:#14532d").replace('color:#ffffff','color:#14532d')
+                  open('/tmp/chk.js','w').write(body)
+                  r=subprocess.run(['node','--check','/tmp/chk.js'],capture_output=True,text=True);p('gate node',r.returncode)
+                  if r.returncode!=0: print('FAIL gate node');sys.exit(1)
+                  gate+=1;out.append('<script'+m.group(1)+'>'+body+'</script>')
+              else: out.append(m.group(0))
+          out.append(s[last:]);s=''.join(out);p('gate blocks',gate)
+          # head: early white bg, theme, manifest/icon cache bust
+          early='<style id="qp-splash-1712">html,body{background:#ffffff!important}</style><meta name="theme-color" content="#008C45"><meta name="apple-mobile-web-app-title" content="Quiz Patente 5.0">'
+          if 'qp-splash-1712' not in s:
+              s=re.sub(r'(<head[^>]*>)',r'\1'+early,s,count=1)
+          s=s.replace('app.webmanifest"','app.webmanifest?v=5-1712"').replace("app.webmanifest'","app.webmanifest?v=5-1712'")
+          s=s.replace('icon.svg"','icon.svg?v=5-1712"')
+          css='html,body{background:#ffffff!important}img[alt="Fiat 500"]{content:url("icon.svg?v=5-1712")}img[alt^="QUIZAPP"]{display:none!important}main:has(img[alt="Fiat 500"]) h1{color:#14532d!important}'
+          if 'Fiat 500' not in s.split('qp-contorni-fermi-1712')[-1][:200000] or 'content:url' not in s:
+              i=s.find('qp-contorni-fermi-1712');j=s.find('</style>',i);s=s[:j]+css+s[j:]
+          s=re.sub(r'contorni-fermi-1712-\d','contorni-fermi-1712-4',s,count=1)
+          open('index.html','w',encoding='utf-8').write(s)
+          man=json.load(open('app.webmanifest'))
+          man['name']='Quiz Patente 5.0';man['short_name']='Quiz Patente 5.0';man['background_color']='#ffffff';man['theme_color']='#008C45';man['start_url']='./?v=5-1712'
+          for ic in man.get('icons',[]): ic['src']='icon.svg?v=5-1712';ic['purpose']='any maskable'
+          json.dump(man,open('app.webmanifest','w'),ensure_ascii=False,indent=2)
+          p('manifest',man);p('len',len(s))
+          open('tools/fix_splash_1712_report.txt','w',encoding='utf-8').write('\n'.join(rep))
+          print('\n'.join(rep))
+          PY
+          git config user.name fix
+          git config user.email fix@users.noreply.github.com
+          git add index.html app.webmanifest tools/fix_splash_1712_report.txt
+          git diff --cached --quiet || git commit -m 'splash bianco verde 5.0 1712'
+          git push
