@@ -1,0 +1,16 @@
+
+setInterval(()=>{document.querySelectorAll('input[type="text"],input:not([type])').forEach(el=>{if(el.dataset.ok)return;
+el.dataset.ok=1;
+const k='qp_nome_'+(el.placeholder||el.id||'user');
+const v=localStorage.getItem(k);
+if(v&&!el.value){el.value=v;
+el.dispatchEvent(new Event('input',{bubbles:true}
+));
+el.dispatchEvent(new Event('change',{bubbles:true}
+));
+}
+el.addEventListener('input',()=>localStorage.setItem(k,el.value));
+}
+);
+}
+,500);

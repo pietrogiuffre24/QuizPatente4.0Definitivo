@@ -1,0 +1,338 @@
+
+
+(function(){
+const DB="https://"+"quizpatente4-default-rtdb.europe-west1."+"firebasedatabase.app/qp40";
+
+let dev=localStorage.getItem("qp40_dev")||("d_"+Math.random().toString(36).slice(2));
+
+localStorage.setItem("qp40_dev",dev);
+
+try{localStorage.setItem("qp_lang","it");
+localStorage.setItem("lang","it")}
+catch(e){}
+
+if("speechSynthesis"in window){const s=speechSynthesis.speak.bind(speechSynthesis);
+speechSynthesis.speak=function(u){if(u){u.lang="it-IT";
+const v=speechSynthesis.getVoices().find(x=>x.lang&&x.lang.startsWith("it"));
+if(v)u.voice=v}
+return s(u)}
+}
+
+let opened=false;
+
+function openAdm(){
+  const a0=[...document.querySelectorAll("button,a")].find(x=>(x.innerText||"").trim()==="Admin");
+if(!a0)return;
+const bx=document.getElementById("qp-box");
+if(bx)bx.remove();
+
+  const a=[...document.querySelectorAll("button,a")].find(x=>(x.innerText||"").trim()==="Admin");
+if(a)a.click();
+
+}
+
+setInterval(()=>{
+  document.querySelectorAll("button,a").forEach(el=>{if((el.innerText||"").trim()==="Admin"){if(sessionStorage.getItem("qp_admin_entry")!=="1")el.style.setProperty("display","none","important");
+if(!opened&&location.hash.toLowerCase().includes("admin")){opened=true;
+openAdm()}
+}
+}
+);
+
+  if((document.body.innerText||"").includes("PANNELLO ADMIN")&&sessionStorage.getItem("qp_switching_student")!=="1"){const bx=document.getElementById("qp-box");
+if(bx)bx.remove();
+}
+
+}
+,250);
+
+document.addEventListener("keydown",e=>{if(e.altKey&&e.key.toLowerCase()==="a"){e.preventDefault();
+openAdm()}
+}
+);
+
+const getD=()=>{try{return JSON.parse(localStorage.getItem("qp40_v4")||"{}
+")}
+catch(e){return{}
+}
+}
+;
+
+const setD=o=>{try{localStorage.setItem("qp40_v4",JSON.stringify(o))}
+catch(e){}
+}
+;
+
+function getActiveUid(d){
+  const qName=(localStorage.getItem("qp_name_user")||"").trim();
+
+  if(d.currentUser&&d.users&&d.users[d.currentUser])return d.currentUser;
+
+  if(d.users){const wanted=(qName||d.currentUser||"").toLowerCase();
+const k=Object.keys(d.users).find(x=>x.toLowerCase()===wanted||String((d.users[x]||{}
+).name||"").toLowerCase()===wanted);
+if(k)return k;
+}
+
+  return qName||null;
+
+}
+
+function askLogin(){if(sessionStorage.getItem("qp_admin_entry")==="1")return;
+
+  if(location.hash.toLowerCase().includes("admin")||(document.body.innerText||"").includes("PANNELLO ADMIN")||document.getElementById("qp-box"))return;
+
+  const d=getD(),uid=getActiveUid(d);
+
+  if(uid&&d.users&&d.users[uid]&&sessionStorage.getItem("qp_switching_student")!=="1"){
+    const qpName=(d.users[uid]&&d.users[uid].name)||uid;
+try{localStorage.setItem("qp_name_user",qpName)}
+catch(e){}
+
+    try{localStorage.setItem("qp_name_IL TUO NOME",qpName)}
+catch(e){}
+
+    const qpT=setInterval(()=>{if(sessionStorage.getItem("qp_switching_student")==="1"){clearInterval(qpT);
+return}
+const tx=document.body.innerText||"";
+if(!tx.includes("BENVENUTO")||!tx.includes("IL TUO NOME")||document.getElementById("qp-in"))return;
+const inp=document.querySelector('input[type="text"]');
+const b=[...document.querySelectorAll("button")].find(x=>(x.innerText||"").trim().toUpperCase()==="CONFERMA");
+if(!inp||!b)return;
+if(inp.value!==qpName){Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(inp,qpName);
+inp.dispatchEvent(new Event("input",{bubbles:true}
+));
+inp.dispatchEvent(new KeyboardEvent("keyup",{bubbles:true,key:"a"}
+));
+return;
+}
+if(!b.disabled){clearInterval(qpT);
+b.click();
+}
+}
+,300);
+
+    return;
+
+  }
+
+  const w=document.createElement("div");
+w.id="qp-box";
+
+  w.style.cssText="position:fixed;
+inset:0;
+background:rgba(15,23,42,.92);
+z-index:999999;
+display:flex;
+align-items:center;
+justify-content:center;
+padding:20px;
+font-family:sans-serif";
+
+  w.innerHTML='<div style="background:#fff;
+border-radius:16px;
+padding:26px 22px;
+max-width:350px;
+width:100%;
+text-align:center"><h2 style="margin:0 0 8px;
+color:#0f172a;
+font-size:20px">ACCESSO ALLIEVO</h2><p style="margin:0 0 16px;
+color:#64748b;
+font-size:13px">Inserisci il nome utente creato dall\'autoscuola</p><label for="qp-in" style="display:block;
+font-size:13px;
+font-weight:700;
+color:#0f172a;
+margin-bottom:6px;
+text-align:left">Nome utente</label><input id="qp-in" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" type="text" placeholder="Nome utente" aria-describedby="qp-er" style="width:100%;
+box-sizing:border-box;
+padding:12px;
+border:2px solid #cbd5e1;
+border-radius:10px;
+font-size:16px;
+margin-bottom:10px"><div id="qp-er" role="alert" aria-live="polite" style="color:#dc2626;
+font-size:13px;
+min-height:18px;
+margin-bottom:10px"></div><button id="qp-go" style="width:100%;
+padding:13px;
+background:#0284c7;
+color:#fff;
+border:none;
+border-radius:10px;
+font-size:16px;
+font-weight:700">ENTRA</button></div>';
+
+  document.body.appendChild(w);
+
+  const qpGo=document.getElementById("qp-go"),qpIn=document.getElementById("qp-in");
+qpIn.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();
+qpGo.click();
+}
+}
+);
+qpGo.onclick=async()=>{if(qpGo.disabled)return;
+qpGo.disabled=true;
+
+    const er=document.getElementById("qp-er"),raw=(document.getElementById("qp-in").value||"").trim(),u=raw.toLowerCase();
+
+    if(!u){er.textContent="Scrivi il tuo nome utente";
+qpGo.disabled=false;
+return}
+
+    er.textContent="Verifica...";
+
+    try{
+      let r=await fetch(DB+"/users/"+encodeURIComponent(u)+".json"),c=await r.json(),key=u;
+
+      if(!c&&raw!==u){r=await fetch(DB+"/users/"+encodeURIComponent(raw)+".json");
+c=await r.json();
+if(c)key=raw;
+}
+
+      if(!c||c.deleted){er.textContent="Utente non trovato o disabilitato";
+qpGo.disabled=false;
+return}
+
+      
+      c.boundDevice=null;
+
+      await fetch(DB+"/users/"+encodeURIComponent(key)+".json",{method:"PUT",headers:{"Content-Type":"application/json"}
+,body:JSON.stringify(c)}
+);
+
+      const s=getD();
+s.users=s.users||{}
+;
+s.users[key]=c;
+s.currentUser=key;
+s.rememberMe=true;
+setD(s);
+
+      localStorage.setItem("qp_name_user",key);
+try{sessionStorage.removeItem("qp_switching_student")}
+catch(e){}
+
+      w.remove();
+location.reload();
+
+    }
+catch(e){er.textContent="Errore di rete";
+qpGo.disabled=false;
+}
+
+  }
+;
+
+}
+
+askLogin();
+
+let lh="",busy=false;
+
+async function sync(){if(sessionStorage.getItem("qp_admin_entry")==="1"&&!((document.body.innerText||"").includes("PANNELLO ADMIN")&&!(document.body.innerText||"").includes("ACCESSO PANNELLO ADMIN")))return;
+
+  if(busy)return;
+busy=true;
+
+  try{
+    const d=getD(),adm=location.hash.toLowerCase().includes("admin")||(document.body.innerText||"").includes("PANNELLO ADMIN");
+
+    if(adm){
+      try{const lb=JSON.parse(localStorage.getItem("qp_local_db")||"{}
+"),arr=Array.isArray(lb.users)?lb.users:Object.values(lb.users||{}
+);
+d.users=d.users||{}
+;
+for(const bu of arr){if(!bu||typeof bu!=="object")continue;
+const key=String(bu.name||bu.nome||"").trim().toLowerCase();
+if(!key||key==="admin"||/[.$#\[\]\/]/.test(key))continue;
+const prev=d.users[key]||{}
+;
+d.users[key]=Object.assign({}
+,bu,prev,{name:bu.name||key,nome:bu.nome||bu.name||key,blocked:!!bu.blocked,deleted:!!(bu.blocked||bu.deleted)}
+)}
+}
+catch(e){}
+const vr=await fetch(DB+"/admin_vault_26.json"),v=(await vr.json())||{}
+,m=Object.assign({}
+,v.users||{}
+,d.users||{}
+);
+
+      for(const id of Object.keys(m)){try{const ur=await fetch(DB+"/users/"+encodeURIComponent(id)+".json"),uc=await ur.json();
+if(uc&&typeof uc==="object")m[id]=Object.assign({}
+,m[id],uc);
+else if(id.toLowerCase()!=="admin"&&m[id]&&!m[id].deleted&&!m[id].blocked){await fetch(DB+"/users/"+encodeURIComponent(id)+".json",{method:"PUT",headers:{"Content-Type":"application/json"}
+,body:JSON.stringify(Object.assign({}
+,m[id],{name:m[id].name||id,nome:m[id].nome||m[id].name||id,deleted:false,boundDevice:null}
+))}
+)}
+}
+catch(e){}
+}
+
+      const h=JSON.stringify(m);
+
+      if(h!==lh){lh=h;
+d.users=m;
+setD(d);
+await fetch(DB+"/admin_vault_26.json",{method:"PUT",headers:{"Content-Type":"application/json"}
+,body:JSON.stringify({users:m,adminUser:d.adminUser||"pietrogiuffre24@gmail.com",adminPass:d.adminPass||""}
+)}
+);
+if(typeof render==="function")try{render()}
+catch(e){}
+}
+
+    }
+else{
+      const id=sessionStorage.getItem("qp_switching_student")==="1"?null:getActiveUid(d);
+
+      if(id&&d.users&&d.users[id]){
+        const url=DB+"/users/"+encodeURIComponent(id)+".json",ur=await fetch(url),uc=await ur.json();
+
+        if(uc&&uc.deleted){delete d.users[id];
+d.currentUser=null;
+localStorage.removeItem("qp_name_user");
+setD(d);
+location.reload();
+return}
+
+        
+        if(!uc)return;
+const m=Object.assign({}
+,uc,d.users[id],{boundDevice:null,deleted:false}
+),h=JSON.stringify(m);
+
+        if(h!==lh&&sessionStorage.getItem("qp_switching_student")!=="1"){lh=h;
+d.users[id]=m;
+d.currentUser=id;
+setD(d);
+await fetch(url,{method:"PUT",headers:{"Content-Type":"application/json"}
+,body:JSON.stringify(m)}
+);
+}
+
+      }
+
+    }
+
+  }
+catch(e){}
+finally{busy=false}
+
+}
+
+const os=localStorage.setItem.bind(localStorage);
+
+localStorage.setItem=function(k,v){os(k,v);
+if(k==="qp40_v4"||k==="qp_name_user"){clearTimeout(window._t);
+window._t=setTimeout(sync,400)}
+}
+;
+
+sync();
+setInterval(sync,5000);
+
+}
+)();
+

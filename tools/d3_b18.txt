@@ -1,0 +1,179 @@
+
+
+(function () {
+  "use strict";
+
+  function readData() {
+    try {
+      var d = JSON.parse(localStorage.getItem("qp40_v4") || "{}
+");
+
+      return d && typeof d === "object" ? d : {}
+;
+
+    }
+ catch (e) { return {}
+;
+ }
+
+  }
+
+  function savedMatch(d) {
+    var saved = (localStorage.getItem("qp_name_user") || "").trim();
+
+    if (!saved || !d.users || typeof d.users !== "object") return null;
+
+    var wanted = saved.toLowerCase();
+
+    var key = Object.keys(d.users).find(function (k) {
+      var u = d.users[k] || {}
+;
+
+      return k.toLowerCase() === wanted ||
+        String(u.name || "").trim().toLowerCase() === wanted;
+
+    }
+);
+
+    return key ? { key: key, name: saved }
+ : null;
+
+  }
+
+  function restore() { if (sessionStorage.getItem("qp_switching_student") === "1") return null;
+
+    var d = readData(), m = savedMatch(d);
+
+    if (!m) return null;
+
+    if (d.currentUser !== m.key || d.rememberMe !== true) {
+      d.currentUser = m.key;
+
+      d.rememberMe = true;
+
+      try { localStorage.setItem("qp40_v4", JSON.stringify(d));
+ }
+ catch (e) {}
+
+    }
+
+    return m;
+
+  }
+
+  function persist() { if (sessionStorage.getItem("qp_switching_student") === "1") return;
+
+    try {
+      var d = readData(), m = savedMatch(d);
+
+      var key = m ? m.key :
+        (d.currentUser && d.users && d.users[d.currentUser] ? d.currentUser : null);
+
+      if (!key) return;
+
+      d.currentUser = key;
+
+      d.rememberMe = true;
+
+      localStorage.setItem("qp40_v4", JSON.stringify(d));
+
+      var u = d.users[key] || {}
+;
+
+      localStorage.setItem("qp_name_user", m ? m.name : (u.name || key));
+
+    }
+ catch (e) {}
+
+  }
+
+  window.addEventListener("pagehide", persist);
+
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "hidden") persist();
+
+  }
+);
+
+  restore();
+
+  var started = Date.now();
+
+  var timer = setInterval(function () {
+    if (sessionStorage.getItem("qp_admin_entry") === "1") return;
+ if (Date.now() - started > 20000) { clearInterval(timer);
+ return;
+ }
+
+    var m = restore();
+
+    if (!m || document.getElementById("qp-box")) return;
+
+    var text = document.body ? (document.body.innerText || "") : "";
+
+    if (text.indexOf("BENVENUTO") === -1 || text.indexOf("IL TUO NOME") === -1) return;
+
+    var inputs = Array.prototype.slice.call(
+      document.querySelectorAll('input[type="text"], input:not([type])')
+    ).filter(function (i) {
+      return i.id !== "qp-in" && !i.disabled && !i.readOnly &&
+        i.getClientRects().length > 0;
+
+    }
+);
+
+    var input = inputs.find(function (i) {
+      return /nome/i.test([i.placeholder, i.name, i.id,
+        i.getAttribute("aria-label") || ""].join(" "));
+
+    }
+) || inputs[0];
+
+    if (!input) return;
+
+    var current = (input.value || "").trim();
+
+    if (current && current.toLowerCase() !== m.name.toLowerCase()) return;
+
+    var setter = Object.getOwnPropertyDescriptor(
+      window.HTMLInputElement.prototype, "value");
+
+    if (setter && setter.set) setter.set.call(input, m.name);
+
+    else input.value = m.name;
+
+    if (input._valueTracker) input._valueTracker.setValue("");
+
+    input.dispatchEvent(new Event("input", { bubbles: true }
+));
+
+    input.dispatchEvent(new Event("change", { bubbles: true }
+));
+
+    input.dispatchEvent(new KeyboardEvent("keyup", {
+      bubbles: true, key: m.name.slice(-1)
+    }
+));
+
+    var button = Array.prototype.slice.call(
+      document.querySelectorAll("button")
+    ).find(function (b) {
+      return (b.innerText || "").trim().toUpperCase() === "CONFERMA";
+
+    }
+);
+
+    if (button && !button.disabled &&
+        button.getAttribute("aria-disabled") !== "true") {
+      clearInterval(timer);
+
+      button.click();
+
+    }
+
+  }
+, 250);
+
+}
+)();
+

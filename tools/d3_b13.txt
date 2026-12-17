@@ -1,0 +1,2 @@
+
+button[aria-label^="flag-"],[aria-label^="flag-"],button[title="Italiano"],button[title="English"],button[title="Deutsch"],button[title="Français"],button[title="Español"]{display:none!important}

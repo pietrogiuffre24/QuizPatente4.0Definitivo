@@ -1,0 +1,34 @@
+
+(function(){try{var flagged=false;
+try{flagged=sessionStorage.getItem("qp_admin_entry")==="1";
+}
+catch(e){}
+if(location.hash.indexOf("/admin")!==-1||flagged){try{sessionStorage.setItem("qp_admin_entry","1");
+}
+catch(e){}
+var removeBox=function(){var box=document.getElementById("qp-box");
+if(box&&box.parentNode){box.parentNode.removeChild(box);
+}
+}
+;
+removeBox();
+if(!localStorage.getItem("qp_user")){localStorage.setItem("qp_user",JSON.stringify({id:"admin-entry",name:"Admin"}
+));
+}
+if(!flagged){location.hash="#/admin";
+}
+}
+else{var user=null;
+try{user=JSON.parse(localStorage.getItem("qp_user")||"null");
+}
+catch(e){}
+if(user&&user.id==="admin-entry"){localStorage.removeItem("qp_user");
+try{sessionStorage.removeItem("qp_admin_entry");
+}
+catch(e){}
+}
+}
+}
+catch(e){}
+}
+)();

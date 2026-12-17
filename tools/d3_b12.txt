@@ -1,0 +1,53 @@
+
+function qpFixNative(m,native){const nn=(native.getAttribute('src')||'').match(/figura_([0-9]+)/);
+const cs='img/base/figura_'+m[1]+'.png';
+if(nn&&nn[1]!==m[1]&&!native.src.endsWith(cs)&&document.body.dataset.qpFigFail!==cs){const old=native.getAttribute('src');
+native.onerror=()=>{document.body.dataset.qpFigFail=cs;
+native.onerror=null;
+native.src=old}
+;
+native.src=cs}
+}
+setInterval(()=>{const t=document.body.innerText||"";
+const m=t.match(/\(\s*FIG\.?\s*(\d+)\s*\)/i);
+let f=document.querySelector('img.fauto');
+const native=[...document.querySelectorAll('img[src*="img/base/figura_"],img[src*="img/nautica/figura_"]')].find(x=>!x.classList.contains('fauto'));
+if(!m||native){if(f)f.remove();
+}
+else{const src='img/base/figura_'+m[1]+'.png';
+if(document.body.dataset.qpFigFail!==src){if(f&&!f.src.endsWith('/'+src)){f.onerror=()=>{document.body.dataset.qpFigFail=src;
+f.remove();
+}
+;
+f.src=src;
+}
+else if(!f){const box=document.querySelector('main div div');
+if(box){const i=document.createElement('img');
+i.className='fauto';
+i.alt='Figura del quiz';
+i.onerror=()=>{document.body.dataset.qpFigFail=src;
+i.remove();
+}
+;
+i.src=src;
+box.prepend(i);
+}
+}
+}
+}
+document.querySelectorAll('img[src*="img/"]').forEach(im=>{if(im.style&&im.style.maxWidth&&!(im.closest('main')&&im.parentElement&&im.parentElement.clientHeight>=190))return;
+const n=(im.getAttribute('src')||'').match(/(?:figura_|nautica_)(\d+)/);
+if(!n)return;
+im.alt='Figura del quiz';
+if(m)qpFixNative(m,im);
+let c=im.nextElementSibling;
+if(!c||!c.classList.contains('qp-figcap')){c=document.createElement('div');
+c.className='qp-figcap';
+im.after(c);
+}
+const label='Fig. '+((m&&m[1])||n[1]);
+if(c.textContent!==label)c.textContent=label;
+}
+);
+}
+,300);

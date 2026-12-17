@@ -1,0 +1,50 @@
+
+ (function(){ function isOld(img){var s=img.currentSrc||img.src||'';
+return s.indexOf('/img/base/figura_')!==-1&&s.indexOf('.png')!==-1&&(img.naturalHeight===500||img.naturalHeight===501);
+}
+ function mark(){document.querySelectorAll('main div>img').forEach(function(img){if(img.parentElement)img.parentElement.classList.toggle('qp-old',isOld(img));
+}
+);
+}
+ mark();
+setInterval(mark,300);
+ var ov=null;
+ function close(){if(ov){ov.remove();
+ov=null;
+}
+}
+ document.addEventListener('click',function(e){ if(ov){e.preventDefault();
+e.stopPropagation();
+close();
+return;
+}
+ var t=e.target;
+if(!t||t.tagName!=='IMG'||!t.closest||!t.closest('main'))return;
+ var box=t.parentElement;
+ var uniform=box&&box.tagName==='DIV'&&box.querySelector(':scope>img')===t&&((t.src||'').indexOf('img/')!==-1||t.classList.contains('fauto')||/FIG/i.test(t.alt||'')||box.querySelector('.qp-figcap'));
+ var nativeFig=/FIG/i.test(t.alt||'');
+ if(!uniform&&!nativeFig)return;
+ if(!uniform&&t.closest('header,nav,button,a'))return;
+ e.preventDefault();
+e.stopPropagation();
+ ov=document.createElement('div');
+ov.id='qpZoom';
+ var wrap=document.createElement('div');
+wrap.className='qpZoomWrap'+(isOld(t)?' qp-old':'');
+ var big=document.createElement('img');
+big.src=t.currentSrc||t.src;
+big.alt=t.alt||'';
+ wrap.appendChild(big);
+ov.appendChild(wrap);
+document.body.appendChild(ov);
+ }
+,true);
+ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&ov){e.preventDefault();
+e.stopPropagation();
+close();
+}
+}
+,true);
+ }
+)();
+ 

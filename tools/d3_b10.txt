@@ -1,0 +1,30 @@
+
+main div:has(>img[src*="img/"],>img.fauto){position:relative!important;
+height:320px!important;
+min-height:320px!important;
+max-height:320px!important;
+overflow:hidden!important;
+display:flex!important;
+flex-direction:column!important;
+align-items:center!important;
+justify-content:flex-start!important;
+background:#fff!important}
+img[src*="img/"],img.fauto{width:100%!important;
+max-width:340px!important;
+height:292px!important;
+max-height:292px!important;
+object-fit:contain!important;
+object-position:center!important;
+margin:0 auto!important;
+display:block!important;
+flex:0 0 292px!important}
+.qp-figcap{position:relative;
+z-index:6;
+height:24px;
+line-height:24px;
+font-size:14px;
+font-weight:700;
+color:#0f172a;
+text-align:center;
+background:#fff;
+width:100%}

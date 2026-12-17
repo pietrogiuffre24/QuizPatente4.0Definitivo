@@ -1,0 +1,31 @@
+
+/* Immagini quiz responsive */main div:has(>img[src*="img/"],>img.fauto),.quiz-img-wrap{width:min(94vw,440px,100%)!important;
+height:min(42vh,340px)!important;
+min-height:220px!important;
+max-height:min(42vh,340px)!important;
+margin:0 auto!important;
+display:flex!important;
+flex-direction:column!important;
+align-items:center!important;
+justify-content:center!important;
+overflow:hidden!important}
+main div:has(>img[src*="img/"],>img.fauto)>img,.quiz-img-wrap img{width:100%!important;
+height:calc(100% - 28px)!important;
+max-width:100%!important;
+max-height:calc(100% - 28px)!important;
+object-fit:contain!important;
+flex:0 1 auto!important;
+min-height:0!important}
+.qp-figcap{display:block!important;
+flex:0 0 24px!important;
+height:24px!important;
+line-height:24px!important}
+body>div[style*="z-index: 99999;
+"]>img,#qpZoom .qpZoomWrap,#qpZoom img{max-width:min(96vw,640px)!important;
+max-height:86vh!important;
+object-fit:contain!important}
+@media (max-width:600px){main div:has(>img[src*="img/"],>img.fauto),.quiz-img-wrap{width:min(94vw,100%)!important;
+height:min(38vh,300px)!important;
+min-height:200px!important;
+max-height:min(38vh,300px)!important}
+}
