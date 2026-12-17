@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quiz Patente 5.0 - Copia offline portatili</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f4f5f0;color:#222}
+header{background:#008c45;color:#fff;padding:14px;border-bottom:5px solid #cd212a}
+header h1{margin:0;font-size:26px}header p{margin:4px 0 0;font-size:15px}
+main{max-width:980px;margin:0 auto;padding:14px}
+.card{background:#fff;border:2px solid #ddd;border-radius:12px;padding:16px;margin:0 0 14px}
+.card h2{margin:0 0 10px;font-size:22px}.card h3{margin:16px 0 8px;font-size:18px}
+button{font-family:Arial,Helvetica,sans-serif;font-size:16px;font-weight:bold;border:2px solid #008c45;background:#fff;color:#008c45;border-radius:9px;padding:10px 14px;margin:4px;cursor:pointer}
+button:hover,button.on{background:#008c45;color:#fff}button.red{border-color:#cd212a;color:#cd212a}button.red:hover{background:#cd212a;color:#fff}
+button.big{font-size:20px;padding:14px 20px}.userbtn{width:30%;min-width:150px;font-size:22px;padding:18px 8px}
+.cat{display:block;width:100%;text-align:left;margin:8px 0;padding:14px;font-size:19px;color:#222;background:#fff}
+.cat small{display:block;font-size:14px;font-weight:normal;margin-top:3px;color:#555}
+.topic{display:block;width:100%;text-align:left;margin:6px 0;color:#222}
+.topic small{float:right;font-weight:normal;color:#555}
+.qtext{font-size:22px;line-height:1.35;margin:12px 0}.qimg{text-align:center;margin:10px 0}.qimg img,.qimg canvas{max-width:100%;max-height:340px;border:1px solid #ddd;background:#fff}
+.answer{display:block;width:100%;text-align:left;margin:8px 0;font-size:19px;color:#222;padding:14px}
+.answer.correct{background:#dff5e6;border-color:#008c45;color:#075c2e}.answer.wrong{background:#fde3e5;border-color:#cd212a;color:#8c1020}
+.vf{width:47%;font-size:24px;padding:18px 4px}.muted{color:#666;font-size:14px}.ok{color:#008c45;font-weight:bold}.bad{color:#cd212a;font-weight:bold}
+.progress{height:14px;border:1px solid #ccc;border-radius:8px;overflow:hidden;background:#fff}.progress i{display:block;height:100%;background:#008c45}
+table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid #eee;text-align:left}
+.modal{display:none;position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,.45);z-index:99}
+.modalbox{background:#fff;max-width:520px;margin:12% auto;padding:20px;border-radius:12px;text-align:center}
+input[type=file]{font-size:15px;margin:8px 0}
+@media(max-width:640px){.userbtn{width:100%}.vf{width:100%}.qtext{font-size:19px}}
+</style>
+</head>
+<body>
+<header><h1>Quiz Patente 5.0</h1><p>Copia offline per portatili - funziona senza internet</p></header>
+<main id="app"><div class="card"><h2>Caricamento...</h2><p>Attendere qualche secondo.</p></div></main>
+<div class="modal" id="confirmBox"><div class="modalbox"><h2>Confermi?</h2><p id="confirmText"></p><button class="big" id="confirmYes">SÌ</button><button class="big red" id="confirmNo">NO</button></div></div>
+<script src="data/labels.js"></script>
+<script>
+var PREFIX = (window.location.pathname.indexOf('/xp/') !== -1) ? '../' : '';
+var LABELS = window.QP_XP_LABELS || { licenses: [], groups: {} };
+var DATA = window.QP_XP_DATA || {};
+var STORE_KEY = 'qp_xp_offline_v1';
+var memoryStore = null;
+var storageOk = true;
+var currentUser = '';
+var currentLicense = null;
+var quiz = null;
+var confirmAction = null;
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function loadStore() {
+  if (memoryStore) return memoryStore;
+  try {
+    var raw = window.localStorage.getItem(STORE_KEY);
+    memoryStore = raw ? JSON.parse(raw) : null;
+  } catch (e) { storageOk = false; memoryStore = null; }
+  if (!memoryStore || !memoryStore.users) {
+    memoryStore = { lastUser: '', users: {
+      utente1: { name: 'Utente 1', answers: {}, exams: [], positions: {} },
+      utente2: { name: 'Utente 2', answers: {}, exams: [], positions: {} },
+      utente3: { name: 'Utente 3', answers: {}, exams: [], positions: {} }
+    } };
+  }
+  return memoryStore;
+}
+function saveStore() {
+  try { window.localStorage.setItem(STORE_KEY, JSON.stringify(memoryStore)); }
+  catch (e) { storageOk = false; }
+}
+function userData() {
+  var s = loadStore();
+  if (!s.users[currentUser]) s.users[currentUser] = { name: currentUser, answers: {}, exams: [], positions: {} };
+  return s.users[currentUser];
+}
+function app(html) { document.getElementById('app').innerHTML = html; window.scrollTo(0, 0); }
+function confirmBox(text, action) {
+  confirmAction = action;
+  document.getElementById('confirmText').innerHTML = esc(text);
+  document.getElementById('confirmBox').style.display = 'block';
+}
+document.getElementById('confirmYes').onclick = function () {
+  document.getElementById('confirmBox').style.display = 'none';
+  if (confirmAction) confirmAction();
+};
+document.getElementById('confirmNo').onclick = function () {
+  document.getElementById('confirmBox').style.display = 'none';
+  confirmAction = null;
+};
+function licenseById(id) {
+  for (var i = 0; i < LABELS.licenses.length; i++) if (LABELS.licenses[i].id === id) return LABELS.licenses[i];
+  return null;
+}
+function groupCount(group) {
+  var g = LABELS.groups[group], total = 0, i, j;
+  if (!g) return 0;
+  for (i = 0; i < g.sections.length; i++) for (j = 0; j < g.sections[i].topics.length; j++) total += g.sections[i].topics[j].count || 0;
+  return total;
+}
+function showUsers() {
+  var s = loadStore();
+  var html = '<div class="card"><h2>BENVENUTO</h2><p>Scegli chi fa i quiz su questo portatile. Non serve internet, non serve Admin e non serve nessun link.</p>';
+  var ids = ['utente1', 'utente2', 'utente3'];
+  for (var i = 0; i < ids.length; i++) {
+    var u = s.users[ids[i]] || { answers: {}, exams: [] };
+    var answered = 0, k;
+    for (k in u.answers) if (u.answers.hasOwnProperty(k)) answered++;
+    html += '<button class="userbtn" onclick="chooseUser(\'' + ids[i] + '\')">' + esc(u.name || ids[i]) + '<br><small style="font-size:13px;font-weight:normal">' + answered + ' risposte - ' + (u.exams || []).length + ' schede</small></button>';
+  }
+  if (!storageOk) html += '<p class="bad">Attenzione: questo browser non sta salvando i progressi. Usa Esporta progressi prima di chiudere.</p>';
+  html += '<h3>Progressi su chiavetta (facoltativo)</h3><button onclick="exportProgress()">Esporta progressi</button>' +
+    '<p class="muted">Per importare, scegli il file esportato:</p><input type="file" id="importFile" onchange="importProgress(this)">' +
+    '<p class="muted">I progressi restano salvati su questo portatile. Senza chiavetta non si spostano da soli sugli altri portatili.</p></div>';
+  app(html);
+}
+function chooseUser(id) {
+  currentUser = id;
+  loadStore().lastUser = id;
+  saveStore();
+  showHome();
+}
+function showHome() {
+  var u = userData();
+  var answered = 0, correct = 0, k;
+  for (k in u.answers) if (u.answers.hasOwnProperty(k)) { answered++; if (u.answers[k].correct) correct++; }
+  var html = '<div class="card"><h2>BENVENUTO ' + esc(u.name) + '</h2>' +
+    '<p>Risposte date: <b>' + answered + '</b> - Giuste: <b>' + correct + '</b> - Schede fatte: <b>' + u.exams.length + '</b></p>' +
+    '<button onclick="showUsers()">Utenti 1 / 2 / 3</button><button onclick="showExams()">Le mie schede</button></div>' +
+    '<div class="card"><h2>Scegli la patente / categoria</h2>';
+  for (var i = 0; i < LABELS.licenses.length; i++) {
+    var lic = LABELS.licenses[i];
+    html += '<button class="cat" style="border-left:10px solid ' + esc(lic.color || '#008c45') + '" onclick="openLicense(\'' + lic.id + '\')">' +
+      esc(lic.name) + '<small>' + esc(lic.sub || '') + ' - ' + groupCount(lic.group) + ' domande</small></button>';
+  }
+  html += '</div>';
+  app(html);
+}
+function loadGroup(group, done) {
+  if (DATA[group]) { done(); return; }
+  app('<div class="card"><h2>Caricamento domande...</h2><p>Su portatili vecchi puo richiedere qualche secondo. Non chiudere la pagina.</p></div>');
+  var script = document.createElement('script');
+  script.src = 'data/' + group + '.js';
+  script.onload = function () { DATA = window.QP_XP_DATA || DATA; done(); };
+  script.onerror = function () {
+    app('<div class="card"><h2>Domande non trovate</h2><p>Controlla che la cartella <b>data</b> sia accanto a questo file, poi riprova.</p><button onclick="showHome()">Indietro</button></div>');
+  };
+  document.body.appendChild(script);
+}
+function openLicense(id) {
+  currentLicense = licenseById(id);
+  if (!currentLicense) return;
+  loadGroup(currentLicense.group, showCategory);
+}
+function topicStats(topicId) {
+  var u = userData(), answered = 0, correct = 0, qs = DATA[currentLicense.group] || [];
+  for (var i = 0; i < qs.length; i++) {
+    if (qs[i].topic === topicId && u.answers[qs[i].id]) {
+      answered++; if (u.answers[qs[i].id].correct) correct++;
+    }
+  }
+  return { answered: answered, correct: correct };
+}
+function showCategory() {
+  var lic = currentLicense, g = LABELS.groups[lic.group];
+  var examCount = (lic.group === 'nautica' || lic.group === 'cap') ? 20 : 30;
+  var html = '<div class="card" style="border-top:8px solid ' + esc(lic.color || '#008c45') + '"><h2>' + esc(lic.name) + '</h2>' +
+    '<p>' + esc(lic.sub || '') + ' - ' + groupCount(lic.group) + ' domande</p>' +
+    '<button class="big" onclick="startExam()">Scheda / simulazione (' + examCount + ' domande)</button>' +
+    '<button onclick="showHome()">Tutte le categorie</button></div>';
+  if (g) {
+    for (var i = 0; i < g.sections.length; i++) {
+      var sec = g.sections[i];
+      html += '<div class="card" style="border-left:8px solid ' + esc(sec.color || lic.color || '#008c45') + '"><h2>' + esc(sec.name) + '</h2>';
+      for (var j = 0; j < sec.topics.length; j++) {
+        var t = sec.topics[j], st = topicStats(t.id);
+        html += '<button class="topic" onclick="startTopic(\'' + t.id + '\')">' + esc(t.name) +
+          '<small>' + st.answered + '/' + t.count + ' risposte - ' + st.correct + ' giuste</small></button>';
+      }
+      html += '</div>';
+    }
+  }
+  app(html);
+}
+function questionsForTopic(topicId) {
+  var out = [], qs = DATA[currentLicense.group] || [];
+  for (var i = 0; i < qs.length; i++) if (qs[i].topic === topicId) out.push(qs[i]);
+  return out;
+}
+function startTopic(topicId) {
+  var qs = questionsForTopic(topicId);
+  var pos = userData().positions[currentLicense.group + ':' + topicId] || 0;
+  if (pos >= qs.length) pos = 0;
+  quiz = { mode: 'topic', topic: topicId, questions: qs, index: pos, answers: [], locked: false };
+  showQuestion();
+}
+function shuffled(list) {
+  var out = list.slice(), i, j, tmp;
+  for (i = out.length - 1; i > 0; i--) { j = Math.floor(Math.random() * (i + 1)); tmp = out[i]; out[i] = out[j]; out[j] = tmp; }
+  return out;
+}
+function startExam() {
+  var count = (currentLicense.group === 'nautica' || currentLicense.group === 'cap') ? 20 : 30;
+  var qs = shuffled(DATA[currentLicense.group] || []).slice(0, count);
+  quiz = { mode: 'exam', topic: '', questions: qs, index: 0, answers: [], locked: false };
+  showQuestion();
+}
+function imageHtml(q) {
+  if (!q.image) return '';
+  var m = String(q.image).match(/revisione-cqc\/(\d+)\.png$/);
+  if (m) return '<div class="qimg"><canvas id="spriteCanvas" width="220" height="220"></canvas></div>';
+  return '<div class="qimg"><img src="' + esc(PREFIX + q.image) + '" alt="Figura"></div>';
+}
+function drawSprite(q) {
+  var m = q.image ? String(q.image).match(/revisione-cqc\/(\d+)\.png$/) : null;
+  if (!m) return;
+  var canvas = document.getElementById('spriteCanvas');
+  if (!canvas || !canvas.getContext) return;
+  var n = parseInt(m[1], 10) - 1, cell = 220, cols = 19;
+  var img = new Image();
+  img.onload = function () {
+    var ctx = canvas.getContext('2d');
+    ctx.drawImage(img, (n % cols) * cell, Math.floor(n / cols) * cell, cell, cell, 0, 0, cell, cell);
+  };
+  img.src = PREFIX + 'img/revisione-cqc/sprite.jpg';
+}
+function showQuestion() {
+  if (!quiz || quiz.index >= quiz.questions.length) { finishQuiz(); return; }
+  quiz.locked = false;
+  var q = quiz.questions[quiz.index];
+  var pct = Math.round((quiz.index / quiz.questions.length) * 100);
+  var html = '<div class="card" style="border-top:8px solid ' + esc(currentLicense.color || '#008c45') + '">' +
+    '<p class="muted">' + esc(currentLicense.name) + ' - Domanda ' + (quiz.index + 1) + ' di ' + quiz.questions.length + '</p>' +
+    '<div class="progress"><i style="width:' + pct + '%"></i></div>' + imageHtml(q) +
+    '<div class="qtext">' + esc(q.text) + '</div><div id="answers">';
+  if (q.type === 'mc' && q.options && q.options.length) {
+    var letters = ['A', 'B', 'C', 'D', 'E'];
+    for (var i = 0; i < q.options.length; i++) {
+      html += '<button class="answer" id="ans' + i + '" onclick="answerQuestion(' + i + ')"><b>' + letters[i] + '.</b> ' + esc(q.options[i]) + '</button>';
+    }
+  } else {
+    html += '<button class="answer vf" id="ansTrue" onclick="answerQuestion(true)">VERO</button>' +
+      '<button class="answer vf" id="ansFalse" onclick="answerQuestion(false)">FALSO</button>';
+  }
+  html += '</div><p id="feedback"></p>' +
+    '<button onclick="prevQuestion()">Indietro</button>' +
+    '<button onclick="nextQuestion()">Avanti</button>' +
+    '<button class="red" onclick="exitQuiz()">Esci</button></div>';
+  app(html);
+  drawSprite(q);
+}
+function isCorrect(q, given) {
+  if (q.type === 'mc') return Number(given) === Number(q.answer);
+  return !!given === !!q.answer;
+}
+function answerQuestion(given) {
+  if (!quiz || quiz.locked) return;
+  quiz.locked = true;
+  var q = quiz.questions[quiz.index];
+  var ok = isCorrect(q, given);
+  quiz.answers[quiz.index] = { id: q.id, given: given, correct: ok };
+  var u = userData();
+  u.answers[q.id] = { given: given, correct: ok, at: new Date().toISOString() };
+  if (quiz.mode === 'topic') u.positions[currentLicense.group + ':' + quiz.topic] = quiz.index + 1;
+  saveStore();
+  if (quiz.mode === 'exam') { setTimeout(nextQuestion, 250); return; }
+  var feedback = document.getElementById('feedback');
+  if (q.type === 'mc') {
+    var chosen = document.getElementById('ans' + given);
+    var right = document.getElementById('ans' + q.answer);
+    if (chosen) chosen.className += ok ? ' correct' : ' wrong';
+    if (right) right.className += ' correct';
+  } else {
+    var chosenVf = document.getElementById(given ? 'ansTrue' : 'ansFalse');
+    var rightVf = document.getElementById(q.answer ? 'ansTrue' : 'ansFalse');
+    if (chosenVf) chosenVf.className += ok ? ' correct' : ' wrong';
+    if (rightVf) rightVf.className += ' correct';
+  }
+  if (feedback) feedback.innerHTML = (ok ? '<span class="ok">Giusto.</span>' : '<span class="bad">Sbagliato.</span>') +
+    (q.explanation ? ' ' + esc(q.explanation) : '');
+  setTimeout(nextQuestion, 1100);
+}
+function nextQuestion() {
+  if (!quiz) return;
+  quiz.index++;
+  if (quiz.index >= quiz.questions.length) finishQuiz(); else showQuestion();
+}
+function prevQuestion() {
+  if (!quiz || quiz.index <= 0) return;
+  quiz.index--;
+  showQuestion();
+}
+function exitQuiz() {
+  quiz = null;
+  showCategory();
+}
+function correctAnswerText(q) {
+  if (q.type === 'mc' && q.options) return q.options[q.answer] || '';
+  return q.answer ? 'VERO' : 'FALSO';
+}
+function finishQuiz() {
+  if (!quiz) { showCategory(); return; }
+  var answered = 0, correct = 0, i;
+  for (i = 0; i < quiz.answers.length; i++) if (quiz.answers[i]) { answered++; if (quiz.answers[i].correct) correct++; }
+  var errors = answered - correct;
+  var html = '<div class="card"><h2>Fine</h2><p>Risposte: <b>' + answered + '</b> - Giuste: <b>' + correct + '</b> - Errori: <b>' + errors + '</b></p>';
+  if (quiz.mode === 'exam') {
+    var maxErrors = quiz.questions.length <= 20 ? 2 : 3;
+    var passed = errors <= maxErrors;
+    var exam = {
+      id: 'xp-' + new Date().getTime(), date: new Date().toISOString(),
+      license: currentLicense.name, group: currentLicense.group,
+      errors: errors, correct: correct, count: quiz.questions.length, passed: passed,
+      items: quiz.answers
+    };
+    userData().exams.push(exam);
+    saveStore();
+    html += '<p class="' + (passed ? 'ok' : 'bad') + '">' + (passed ? 'Scheda superata.' : 'Scheda non superata.') + '</p>';
+  }
+  html += '<h3>Domande sbagliate</h3>';
+  var anyWrong = false;
+  for (i = 0; i < quiz.questions.length; i++) {
+    var a = quiz.answers[i];
+    if (a && !a.correct) {
+      anyWrong = true;
+      html += '<p>' + esc(quiz.questions[i].text) + '<br><span class="ok">Risposta giusta: ' + esc(correctAnswerText(quiz.questions[i])) + '</span></p>';
+    }
+  }
+  if (!anyWrong) html += '<p>Nessun errore nelle risposte date.</p>';
+  html += '<button class="big" onclick="showCategory()">Torna alla categoria</button>' +
+    '<button onclick="showHome()">Tutte le categorie</button></div>';
+  quiz = null;
+  app(html);
+}
+function showExams() {
+  var u = userData();
+  var html = '<div class="card"><h2>Le mie schede - ' + esc(u.name) + '</h2>';
+  if (!u.exams.length) html += '<p>Nessuna scheda fatta ancora.</p>';
+  else {
+    html += '<table><tr><th>Data</th><th>Categoria</th><th>Errori</th><th>Esito</th></tr>';
+    for (var i = u.exams.length - 1; i >= 0; i--) {
+      var e = u.exams[i];
+      html += '<tr><td>' + esc(String(e.date || '').slice(0, 10)) + '</td><td>' + esc(e.license || '') + '</td><td>' + e.errors + '/' + e.count + '</td><td>' + (e.passed ? '<span class="ok">Superata</span>' : '<span class="bad">Non superata</span>') + '</td></tr>';
+    }
+    html += '</table>';
+  }
+  html += '<button onclick="showHome()">Indietro</button></div>';
+  app(html);
+}
+function exportProgress() {
+  var payload = { app: 'QuizPatente5.0-XP', type: 'qp-xp-progress', version: 1, exportedAt: new Date().toISOString(), store: loadStore() };
+  var text = JSON.stringify(payload, null, 2);
+  if (window.Blob && window.URL && URL.createObjectURL) {
+    var blob = new Blob([text], { type: 'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'quiz-patente-progressi-portatile.json';
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { document.body.removeChild(a); }, 500);
+  } else {
+    window.prompt('Copia questi progressi:', text);
+  }
+}
+function importProgress(input) {
+  if (!input.files || !input.files[0] || !window.FileReader) return;
+  var reader = new FileReader();
+  reader.onload = function () {
+    try {
+      var payload = JSON.parse(String(reader.result || ''));
+      if (!payload || payload.type !== 'qp-xp-progress' || !payload.store || !payload.store.users) {
+        window.alert('Questo file non e un file progressi valido.'); return;
+      }
+      confirmBox('Importare i progressi unendoli a quelli presenti, senza cancellare niente?', function () {
+        var current = loadStore();
+        var ids = ['utente1', 'utente2', 'utente3'];
+        for (var i = 0; i < ids.length; i++) {
+          var inc = payload.store.users[ids[i]];
+          if (!inc) continue;
+          var cur = current.users[ids[i]];
+          var k;
+          for (k in (inc.answers || {})) if (inc.answers.hasOwnProperty(k) && !cur.answers[k]) cur.answers[k] = inc.answers[k];
+          var seen = {}, j;
+          for (j = 0; j < cur.exams.length; j++) seen[cur.exams[j].id] = 1;
+          for (j = 0; j < (inc.exams || []).length; j++) if (!seen[inc.exams[j].id]) cur.exams.push(inc.exams[j]);
+        }
+        saveStore();
+        showUsers();
+      });
+    } catch (e) { window.alert('File non leggibile.'); }
+  };
+  reader.readAsText(input.files[0]);
+}
+loadStore();
+showUsers();
+</script>
+</body>
+</html>
