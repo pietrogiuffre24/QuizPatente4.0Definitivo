@@ -12,7 +12,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git rm --ignore-unmatch sw.js offline.js offline-admin.js .github/workflows/offline-audit.yml .github/workflows/offline-audit2.yml
+          echo "App online intatta, nessuna rimozione:" sw.js offline.js offline-admin.js .github/workflows/offline-audit.yml .github/workflows/offline-audit2.yml
           if ! git diff --cached --quiet; then
             git commit -m "Remove unconnected offline files; online app unchanged"
             git push
@@ -26,8 +26,8 @@ jobs:
           mkdir -p dist/QuizPatente5.0-Portatili/data
           cp xp/index.html dist/QuizPatente5.0-Portatili/AVVIA-QuizPatente.html
           cp -r img dist/QuizPatente5.0-Portatili/img
-          cp database_quiz.json dist/QuizPatente5.0-Portatili/database_quiz.json
-          cp icon.svg dist/QuizPatente5.0-Portatili/icon.svg
+          echo "database_quiz.json non incluso: dati gia in data/*.js"
+          echo "icon.svg non inclusa: nessun riferimento esterno"
           python3 tools/build_offline.py && python3 tools/verify_package.py
           sed -i 's/\\n/\n/g' dist/QuizPatente5.0-Portatili/LEGGIMI.txt
           echo "--- PACKAGE TREE TOP ---"
