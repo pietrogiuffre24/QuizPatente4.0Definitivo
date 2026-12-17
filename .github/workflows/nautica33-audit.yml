@@ -10,59 +10,30 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: OCR e template MIT
+      - name: Pagine MIT
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr-ita > /dev/null
-          pip install -q pymupdf pillow pytesseract opencv-python-headless numpy
+          pip install -q pymupdf pillow
           python3 - <<'PY'
-          import urllib.request,io,re
-          import fitz, pytesseract, cv2, numpy as np
-          from PIL import Image
+          import urllib.request,json,re
+          import fitz
           def get(u):
               req=urllib.request.Request(u,headers={'User-Agent':'Mozilla/5.0'})
               return urllib.request.urlopen(req,timeout=60).read()
           data=get('https://www.mit.gov.it/nfsmitgov/files/media/normativa/2022-02/ALLEGATO%20A%20DD%2010%20DEL%2025GEN2022.pdf')
           doc=fitz.open(stream=data,filetype='pdf')
-          out=[f'pages {len(doc)}']
-          pages=[]; ocr=[]
-          for pi,page in enumerate(doc):
-              txt=page.get_text()
-              if pi<2: out.append(f'fitz text page{pi+1} len {len(txt)} {txt[:500]}')
-              pix=page.get_pixmap(matrix=fitz.Matrix(2,2))
-              im=Image.frombytes('RGB',(pix.width,pix.height),pix.samples)
-              pages.append(im)
-              t=pytesseract.image_to_string(im,lang='ita')
-              ocr.append(t)
-              out.append(f'\n=== PAGE {pi+1} ===\n'+t)
-          open('audit-mit-ocr.txt','w',encoding='utf-8').write('\n'.join(out))
-          cand=[i for i,t in enumerate(ocr) if re.search(r'figura|fanali|pesca a strascico|uomo in mare|ormeggio di poppa',t,re.I)]
-          print('candidate pages',[i+1 for i in cand],flush=True)
-          res=[f'candidate pages {[i+1 for i in cand]}']
-          grays={i:cv2.cvtColor(np.array(pages[i]),cv2.COLOR_RGB2GRAY) for i in cand}
-          for n in [19,23,27,29]+list(range(34,60)):
-              raw=get(f'https://ialacolreg.com/images/official-banks/it-patente-nautica/figura-{n}.webp')
-              tim=Image.open(io.BytesIO(raw)).convert('RGB')
-              best=[]
-              for w in [120,150,180,210,240,280]:
-                  h=int(tim.height*w/tim.width)
-                  tg=cv2.cvtColor(np.array(tim.resize((w,h))),cv2.COLOR_RGB2GRAY)
-                  for i in cand:
-                      r=cv2.matchTemplate(grays[i],tg,cv2.TM_CCOEFF_NORMED)
-                      _,mx,_,loc=cv2.minMaxLoc(r)
-                      best.append((float(mx),i+1,loc,w))
-              best.sort(reverse=True)
-              # migliori per pagina distinta
-              seen=[]; top=[]
-              for b in best:
-                  if b[1] in seen: continue
-                  seen.append(b[1]); top.append(b)
-                  if len(top)>=3: break
-              res.append(f'FIG {n} top {top}')
-              print(res[-1],flush=True)
-          open('audit-nautica33.txt','w',encoding='utf-8').write('\n'.join(res))
+          for pno in [39,51,58,60,66,67,68,69,70,71,72,73,74,75,76,77]:
+              pix=doc[pno-1].get_pixmap(matrix=fitz.Matrix(2,2))
+              pix.save(f'mit-page-{pno}.png')
+          db=json.load(open('database_quiz.json',encoding='utf-8')); qs=db['extra']
+          idx=[8963,9075,9097,9098,9139,9163,9171,9172,9173,9174,9175,9177,9178,9179,9180,9181,9182,9183,9184,9185,9187,9188,9189,9193,9194,9219,9225,9226]
+          out=[]
+          for i in idx:
+              q=qs[i]; out.append(f"{i} {q['topic']} {q['id']} ans={q['answer']} txt={q['text']} opt={q['options']} expl={str(q.get('explanation'))[:200]}")
+          open('audit-nautica33.txt','w',encoding='utf-8').write('\n'.join(out))
+          print('ok')
           PY
           git config user.name github-actions
           git config user.email github-actions@github.com
-          git add audit-mit-ocr.txt audit-nautica33.txt
-          git diff --cached --quiet || git commit -m "OCR e template figure listato MIT"
+          git add audit-nautica33.txt mit-page-*.png
+          git diff --cached --quiet || git commit -m "Pagine MIT fanali e domande scoperte"
           git push
