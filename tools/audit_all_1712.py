@@ -41,3 +41,13 @@ for q in qs:
     if len((q.get('explanation') or '').strip())<20 and c[q.get('group')]<3: c[q.get('group')]+=1; print('EXPLEX',q.get('group'),q.get('topic'),q.get('id'),repr(q.get('explanation')),(q.get('text') or '')[:160])
 print('EXAMPLES',len(ex))
 for g,q,r in ex[:400]: print('EX',g,q.get('topic'),q.get('id'),r,'ans=',q.get('answer'),'img=',q.get('image'),'text=',(q.get('text') or '')[:300])
+print('FIG637_ALL')
+for q in qs:
+    if '637' in str(q.get('image')): print(json.dumps(q,ensure_ascii=False))
+print('SHORT_TEXT_ALL')
+for q in qs:
+    if len((q.get('text') or '').strip())<70: print('SHORT',q.get('group'),q.get('topic'),q.get('id'),'ans=',q.get('answer'),'img=',q.get('image'),'text=',q.get('text'))
+print('IMAGE_PATTERNS')
+print(collections.Counter((q.get('group'),str(q.get('image')).split('/')[0] if q.get('image') else None) for q in qs))
+print('EXPL_BY_TYPE')
+print(collections.Counter((q.get('group'),q.get('type'),len((q.get('explanation') or '').strip())<20) for q in qs))
