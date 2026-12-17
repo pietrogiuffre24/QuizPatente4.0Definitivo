@@ -6,52 +6,14 @@ on:
 permissions:
   contents: write
 jobs:
-  verify:
+  clean:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Verifica pacchetto release
-        run: |
-          python3 - <<'PY'
-          import urllib.request,zipfile,io,re,json,collections,os
-          out=[]
-          def p(*a): out.append(' '.join(str(x) for x in a))
-          url='https://github.com/pietrogiuffre24/QuizPatente5.0/releases/download/offline-portatili/QuizPatente5.0-Portatili.zip'
-          data=urllib.request.urlopen(url,timeout=120).read()
-          p('ASSET',url,'bytes',len(data),'MB',round(len(data)/1048576,2))
-          z=zipfile.ZipFile(io.BytesIO(data)); names=z.namelist()
-          p('FILES',len(names))
-          for n in names:
-              if not n.startswith('QuizPatente5.0-Portatili/img/'): p('FILE',n,z.getinfo(n).file_size)
-          p('IMG files',sum(1 for n in names if '/img/' in n))
-          # online counts
-          db=json.load(open('database_quiz.json',encoding='utf-8')); qs=db['extra']
-          p('ONLINE extra',len(qs),'groups',collections.Counter(q.get('group') for q in qs))
-          p('ONLINE topics',sorted(collections.Counter(q.get('topic') for q in qs).items()))
-          p('ONLINE keys',[(k,type(v).__name__,len(v) if hasattr(v,'__len__') else v) for k,v in db.items()])
-          # packaged data
-          total=0; alltext=''
-          for n in sorted(names):
-              if '/data/' in n and n.endswith('.js'):
-                  t=z.read(n).decode('utf-8','ignore'); alltext+=t
-                  ids=len(re.findall(r'"id"\s*:',t)); total+=ids
-                  p('DATA',n,'bytes',len(t),'id count',ids,'groups',collections.Counter(re.findall(r'"group"\s*:\s*"([^"]+)"',t)),'topics',sorted(collections.Counter(re.findall(r'"topic"\s*:\s*"([^"]+)"',t)).items()))
-          p('PACKAGED total id',total)
-          # avvio e funzionalita
-          for n in names:
-              if n.endswith(('AVVIA-QuizPatente.html','LEGGIMI.txt','.bat','.command')):
-                  t=z.read(n).decode('utf-8','ignore')
-                  p('STARTFILE',n,'bytes',len(t))
-                  if n.endswith('LEGGIMI.txt'): p(t[:2000])
-                  for kw in ['Utente 1','Utente 2','Utente 3','AVANTI','Avanti','spiegazione','Simulazione','simulazione','http://','https://','firebase','figura-19','figura-57','figura-59']:
-                      p(' KW',kw,t.count(kw))
-          for num in [19,23,27,29]+list(range(34,60)):
-              p('FIGLOCAL',num,any(n.endswith(f'figura-{num}.png') for n in names),alltext.count(f'figura-{num}.png'))
-          open('verify-offline.txt','w',encoding='utf-8').write('\n'.join(out))
-          print('\n'.join(out[:80]))
-          PY
+      - run: |
+          rm -f verify-offline.txt .github/workflows/verify-offline.yml
           git config user.name github-actions
           git config user.email github-actions@github.com
-          git add verify-offline.txt
-          git diff --cached --quiet || git commit -m "Verifica pacchetto offline release"
+          git add -A
+          git diff --cached --quiet || git commit -m "Pulizia verifica offline"
           git push
