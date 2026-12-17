@@ -10,63 +10,52 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Audit sola lettura
+      - name: Audit Nautica v2
         run: |
           python3 - <<'PY'
-          import json,re,collections
+          import json,re,collections,hashlib
           out=[]
           def p(*a): out.append(' '.join(str(x) for x in a))
           idx=open('index.html',encoding='utf-8',errors='ignore').read()
-          p('INDEX bytes',len(idx))
-          for kw in ['qp-nautica','NAUTICA_FIG','figura-','figura ','Fig.']:
-              p('KW',kw,idx.lower().count(kw.lower()))
-          seen=set()
-          for m in re.finditer(r'qp-nautica|NAUTICA_FIG_MAP',idx,re.I):
-              s=max(0,m.start()-300); e=min(len(idx),m.end()+2500)
-              if s//1000 in seen: continue
-              seen.add(s//1000)
-              p('\n---CTX',m.group(0),m.start(),'---')
-              p(idx[s:e].replace('\n',' '))
-          pairs=re.findall(r'["\']([A-Za-z0-9_-]+)["\']\s*:\s*["\'](figura-\d+)["\']',idx)
-          p('\nMAP pairs',len(pairs),pairs)
           db=json.load(open('database_quiz.json',encoding='utf-8'))
-          p('DB',type(db).__name__)
-          if isinstance(db,dict):
-              for k,v in db.items(): p('DBKEY',k,type(v).__name__,len(v) if hasattr(v,'__len__') else v)
-          qs=[]
-          def walk(x,path=''):
-              if isinstance(x,dict):
-                  if 'id' in x and any(k in x for k in ('text','question','domanda')): qs.append((path,x))
-                  for k,v in x.items(): walk(v,path+'/'+str(k))
-              elif isinstance(x,list):
-                  for i,v in enumerate(x): walk(v,path+f'[{i}]')
-          walk(db)
-          p('QS',len(qs))
-          pref=collections.Counter(re.split(r'[-_]',str(q.get('id','')))[0] for _,q in qs)
-          p('PREF',pref.most_common(60))
-          for path,q in qs[:2]: p('SAMPLE',path,json.dumps(q,ensure_ascii=False)[:1200])
-          def txt(q):
-              for k in ('text','question','domanda','q'):
-                  if isinstance(q.get(k),str): return q[k]
-              return ''
-          fig=[(path,q) for path,q in qs if re.search(r'figur|fig\.',txt(q),re.I)]
-          p('FIGURA testo',len(fig),collections.Counter(re.split(r'[-_]',str(q.get('id','')))[0] for _,q in fig))
-          p('IMAGE values',collections.Counter(str(q.get('image')) for _,q in fig).most_common(100))
-          mapd=dict(pairs)
-          for path,q in fig:
-              p('FIGQ',q.get('id'),path,'image=',repr(q.get('image')),'map=',mapd.get(str(q.get('id'))),'txt=',txt(q))
-              for k in ('answers','options','risposte','choices','correct','correctIndex','explanation','spiegazione'):
-                  if k in q: p(' ',k,json.dumps(q[k],ensure_ascii=False)[:800])
-          conv=[q for _,q in qs if isinstance(q.get('image'),str) and re.fullmatch(r'figura \d+',q['image'].strip(),re.I)]
-          p('IMAGE figura N',len(conv),[(q.get('id'),q.get('image')) for q in conv])
-          for pre in sorted(pref):
-              sub=[q for _,q in qs if re.split(r'[-_]',str(q.get('id','')))[0]==pre]
-              p('COUNT',pre,len(sub),'image',sum(1 for q in sub if q.get('image')))
+          qs=db['extra']
+          p('total extra',len(qs),'groups',collections.Counter(q.get('group') for q in qs))
+          p('topics',sorted(collections.Counter(q.get('topic') for q in qs).items()))
+          p('users',len(db.get('users',[])),'progress',len(db.get('progress',{})),'groups_meta',len(db.get('groups',[])))
+          idfig=dict(re.findall(r'"([0-9a-f-]{36})":"[^"]*figura-(\d+)\.jpg"',idx))
+          p('IDFIG',len(idfig),sorted(idfig.items(),key=lambda x:int(x[1])))
+          seg=idx[idx.rfind('qp-nautica-figure-v2'):]
+          ansmap=re.findall(r'"([^"]+)":"https://[^"]*figura-(\d+)\.jpg"',seg)
+          p('ANSMAP v2',len(ansmap),ansmap)
+          for m in re.finditer(r'figura \d|Fig\.',idx):
+              p('CTX',m.start(),idx[max(0,m.start()-250):m.start()+350].replace('\n',' '))
+          nau=[(i,q) for i,q in enumerate(qs) if str(q.get('topic','')).startswith('n')]
+          p('NAUTICA',len(nau),collections.Counter(q['topic'] for _,q in nau))
+          p('NAU image nonnull',sum(1 for _,q in nau if q.get('image')),collections.Counter(str(q.get('image')) for _,q in nau if q.get('image')).most_common(100))
+          fig=[(i,q) for i,q in nau if re.search(r'\bfigura\b|\bFig\.',q.get('text',''),re.I)]
+          p('NAU figura parola',len(fig),collections.Counter(q['topic'] for _,q in fig),'image null',sum(1 for _,q in fig if not q.get('image')))
+          def anskey(q): return '|'.join(sorted(str(x).strip().lower() for x in q.get('options',[])))
+          am={k:v for k,v in ansmap}
+          for i,q in fig:
+              cov=[]
+              if q['id'] in idfig: cov.append('idfig:'+idfig[q['id']])
+              if anskey(q) in am: cov.append('ansmap:'+am[anskey(q)])
+              if q.get('image'): cov.append('image:'+str(q['image']))
+              p('Q',q['topic'],'idx',i,'id',q['id'],'cov',cov or 'NONE','txt',q['text'])
+              p('  opt',q.get('options'),'ans',q.get('answer'),'expl',str(q.get('explanation'))[:300])
+          for i,q in nau:
+              if q['id'] in idfig or anskey(q) in am:
+                  p('COVERED',q['topic'],i,q['id'],'idfig',idfig.get(q['id']),'ansmap',am.get(anskey(q)),'image',q.get('image'),'txt',q['text'],'opt',q.get('options'),'ans',q.get('answer'))
+          conv=[(i,q) for i,q in nau if isinstance(q.get('image'),str) and re.fullmatch(r'figura \d+',q['image'].strip(),re.I)]
+          p('CONV figura N nau',len(conv),[(q['topic'],i,q['id'],q['image'],q['text']) for i,q in conv])
+          base=[q for q in qs if not str(q.get('topic','')).startswith('n')]
+          p('NON-NAU',len(base),collections.Counter(q.get('group') for q in base))
+          p('hash extra',hashlib.sha256(json.dumps(qs,ensure_ascii=False,sort_keys=True).encode()).hexdigest())
           open('audit-nautica33.txt','w',encoding='utf-8').write('\n'.join(out))
-          print('done',len(out))
+          print('ok')
           PY
           git config user.name github-actions
           git config user.email github-actions@github.com
           git add audit-nautica33.txt
-          git diff --cached --quiet || git commit -m "Audit figure Nautica 33 sola lettura"
+          git diff --cached --quiet || git commit -m "Audit figure Nautica 33 v2"
           git push
