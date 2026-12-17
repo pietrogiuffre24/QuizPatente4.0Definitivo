@@ -32,7 +32,6 @@ print('BASE_TOPICS', dict(sorted(collections.Counter(q.get('topic') for q in ext
 print('RCQC_TOPICS', dict(sorted(collections.Counter(q.get('topic') for q in extra if q.get('group') == 'rcqc').items())))
 print('MC_SAMPLE', json.dumps([q for q in extra if q.get('type') == 'mc'][:1], ensure_ascii=False)[:800])
 
-# Figure Nautica nel pacchetto: copia locale identica, PNG per browser XP vecchi.
 os.makedirs(PKG + '/img/nautica-web', exist_ok=True)
 from PIL import Image
 ok, fail = [], []
@@ -53,8 +52,11 @@ def extract_json_after(text, marker):
     pos = text.find(marker)
     if pos == -1:
         return None
+    raw = text[pos + len(marker):]
+    # Il bundle JS contiene escape \' non validi in JSON: normalizzali.
+    raw = raw.replace("\\'", "'")
     try:
-        value, _ = json.JSONDecoder().raw_decode(text[pos + len(marker):])
+        value, _ = json.JSONDecoder().raw_decode(raw)
         return value
     except Exception as e:
         print('EXTRACT_FAIL', marker, e)
@@ -62,7 +64,8 @@ def extract_json_after(text, marker):
 
 licenses_raw = extract_json_after(index, '"licenses":') or []
 groups_raw = extract_json_after(index, '"groups":') or {}
-print('LICENSES_RAW', json.dumps(licenses_raw, ensure_ascii=False)[:2000])
+print('LICENSES_RAW', json.dumps(licenses_raw, ensure_ascii=False)[:3000])
+print('GROUPS_RAW_KEYS', list(groups_raw.keys()) if isinstance(groups_raw, dict) else type(groups_raw))
 rename = {}
 m = re.search(r'qp-nautica-nomi.*?var R=(\{.*?\});', index, re.S)
 if m:
@@ -84,15 +87,17 @@ for lic in licenses_raw if isinstance(licenses_raw, list) else []:
         continue
     licenses.append({'id': lid, 'name': lic.get('name') or lic.get('label') or lid,
                      'sub': lic.get('sub') or lic.get('subtitle') or lic.get('desc') or '',
-                     'color': lic.get('color') or '#008c45', 'group': group})
+                     'color': lic.get('color') or '#008c45', 'group': group,
+                     'count': lic.get('count') or 30, 'maxErr': lic.get('max_err'),
+                     'minutes': lic.get('minutes'), 'topics': lic.get('topics')})
 if not licenses:
     licenses = [
-        {'id': 'base', 'name': 'Patente B', 'sub': '', 'color': '#008c45', 'group': 'base'},
-        {'id': 'sup', 'name': 'Superiori', 'sub': '', 'color': '#2563eb', 'group': 'sup'},
-        {'id': 'cqc', 'name': 'CQC', 'sub': '', 'color': '#7c3aed', 'group': 'cqc'},
-        {'id': 'cap', 'name': 'CAP / KB', 'sub': '', 'color': '#ea580c', 'group': 'cap'},
-        {'id': 'nautica', 'name': 'Nautica', 'sub': '', 'color': '#0891b2', 'group': 'nautica'},
-        {'id': 'rev', 'name': 'Revisione CQC', 'sub': 'Merci e Persone', 'color': '#be185d', 'group': 'rcqc'},
+        {'id': 'base', 'name': 'Patente B', 'sub': '', 'color': '#008c45', 'group': 'base', 'count': 30, 'maxErr': 3, 'minutes': 20, 'topics': None},
+        {'id': 'sup', 'name': 'Superiori', 'sub': '', 'color': '#2563eb', 'group': 'sup', 'count': 40, 'maxErr': 4, 'minutes': 40, 'topics': None},
+        {'id': 'cqc', 'name': 'CQC', 'sub': '', 'color': '#7c3aed', 'group': 'cqc', 'count': 40, 'maxErr': 4, 'minutes': 40, 'topics': None},
+        {'id': 'cap', 'name': 'CAP / KB', 'sub': '', 'color': '#ea580c', 'group': 'cap', 'count': 20, 'maxErr': 2, 'minutes': 20, 'topics': None},
+        {'id': 'nautica', 'name': 'Nautica', 'sub': '', 'color': '#0891b2', 'group': 'nautica', 'count': 20, 'maxErr': 2, 'minutes': 30, 'topics': None},
+        {'id': 'rev', 'name': 'Revisione CQC', 'sub': 'Merci e Persone', 'color': '#be185d', 'group': 'rcqc', 'count': 40, 'maxErr': 4, 'minutes': 40, 'topics': None},
     ]
 print('LICENSES_PACKAGE', licenses)
 groups = {}
@@ -181,7 +186,17 @@ for group in sorted(valid_groups):
     write('%s/data/%s.js' % (PKG, group), payload)
     print('PACKAGE_DATA', group, len(rows), 'bytes', len(payload.encode('utf-8')))
 
-write(PKG + '/LEGGIMI.txt', '''QUIZ PATENTE 5.0 - COPIA PER I PORTATILI\n\n1. Copia tutta la cartella QuizPatente5.0-Portatili sul portatile.\n2. Apri la cartella.\n3. Fai doppio clic su AVVIA-QuizPatente.html\n4. Scegli Utente 1, Utente 2 oppure Utente 3. Sono gia pronti: non serve Admin, non serve link, non serve internet.\n5. Fai i quiz. Progressi e schede restano salvati su quel portatile.\n\nIMPORTANTE\n- Non spostare AVVIA-QuizPatente.html fuori dalla cartella: le cartelle data e img devono restare accanto.\n- Se il browser chiede con quale programma aprire il file, scegli il browser gia presente sul portatile (Chrome o Firefox).\n- Questa copia e separata dal link dei ragazzi a casa: quel link continua come prima.\n''')
+write(PKG + '/LEGGIMI.txt', '\n'.join([
+    'QUIZ PATENTE 5.0 - COPIA PER I PORTATILI', '',
+    '1. Copia tutta la cartella QuizPatente5.0-Portatili sul portatile.',
+    '2. Apri la cartella.',
+    '3. Fai doppio clic su AVVIA-QuizPatente.html',
+    '4. Scegli Utente 1, Utente 2 oppure Utente 3. Sono gia pronti: non serve Admin, non serve link, non serve internet.',
+    '5. Fai i quiz. Progressi e schede restano salvati su quel portatile.', '',
+    'IMPORTANTE',
+    '- Non spostare AVVIA-QuizPatente.html fuori dalla cartella: le cartelle data e img devono restare accanto.',
+    '- Se il browser chiede con quale programma aprire il file, scegli il browser gia presente sul portatile (Chrome o Firefox).',
+    '- Questa copia e separata dal link dei ragazzi a casa: quel link continua come prima.', '']))
 
 files = []
 for base, dirs, names in os.walk(PKG):
