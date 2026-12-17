@@ -1,0 +1,9 @@
+ id="qp-button-text"
+(function(){function f(){document.querySelectorAll('button').forEach(function(b){if(/INIZIA|Consegna|^\s*\d+-\d+\s*$/.test(b.textContent)){b.style.setProperty('color','#111','important');
+b.style.setProperty('background-color','#fff','important');
+b.style.setProperty('border','1.5px solid #008C45','important')}
+}
+)}
+setInterval(f,400);
+f()}
+)();

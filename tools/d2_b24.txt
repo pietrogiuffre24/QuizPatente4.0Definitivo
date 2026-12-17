@@ -1,0 +1,51 @@
+ id="qp-clean-off" type="text/plain"
+(function(){var st=document.createElement('style');
+st.textContent="body,button,input,select,textarea{font-family:'Segoe UI',system-ui,-apple-system,Arial,sans-serif!important}
+h1,h2,h3{font-family:Rockwell,'Zilla Slab',Georgia,serif!important;
+font-style:normal!important;
+font-weight:800!important;
+letter-spacing:.01em!important}
+h1{color:#008C45!important;
+font-size:clamp(14px,3.2vw,24px)!important;
+white-space:nowrap!important;
+overflow:hidden!important;
+text-overflow:ellipsis!important;
+max-width:100%!important;
+line-height:1.1!important}
+h1 *{color:#CD212A!important;
+display:inline!important}
+main button{background:#fff!important}
+main button h3{font-family:'Segoe UI',system-ui,Arial,sans-serif!important;
+font-size:16px!important;
+font-weight:700!important;
+color:#111!important;
+letter-spacing:0!important}
+main button p{font-size:12.5px!important;
+color:#333!important}
+";
+document.head.appendChild(st);
+var cols=['#CD212A','#FFD400','#00C853','#FF8A00','#00B0FF','#AA00FF'];
+function clean(){document.querySelectorAll('button,a,div').forEach(function(e){var t=(e.textContent||'').trim();
+if(t==='Installa App'||t==='Cambia allievo'){e.style.display='none'}
+if(t.indexOf('QUIZ PATENTE 4.0')>-1&&e.children.length===0){e.textContent=t.replace('4.0','5.0')}
+}
+);
+document.querySelectorAll('main button').forEach(function(b){var t=(b.textContent||'').trim(),m=t.match(/^0([1-6])\b/);
+if(m){var c=cols[+m[1]-1];
+b.style.setProperty('background','#fff','important');
+b.style.setProperty('border','3px solid '+c,'important');
+b.style.setProperty('box-shadow','none','important');
+b.style.setProperty('color','#111','important');
+b.querySelectorAll('*').forEach(function(x){x.style.setProperty('color','#111','important');
+x.style.setProperty('background','transparent','important');
+x.style.setProperty('box-shadow','none','important')}
+)}
+}
+);
+document.querySelectorAll('body>div').forEach(function(d){if(getComputedStyle(d).position==='fixed'&&(d.textContent||'').indexOf('Quiz Patente 5.0')>-1){d.style.setProperty('background','#F4F5F0','important');
+d.style.setProperty('color','#CD212A','important')}
+}
+)}
+setInterval(clean,20);
+clean()}
+)();

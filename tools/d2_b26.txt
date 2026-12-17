@@ -1,0 +1,13 @@
+ id="qp-topic-tiles-v3"
+(function(){var C=['#dc2626','#ca8a04','#16a34a','#ea580c','#0284c7','#9333ea'];
+function f(){if(!/topics/.test(location.hash))return;
+var bs=[].slice.call(document.querySelectorAll('main button')).filter(function(b){return /quiz/.test(b.textContent)}
+);
+bs.forEach(function(b,i){var c=C[i%C.length];
+b.style.setProperty('background-color','#ffffff','important');
+b.style.setProperty('border','1.5px solid '+c,'important');
+b.style.setProperty('box-shadow','none','important')}
+)}
+setInterval(f,300);
+f()}
+)();

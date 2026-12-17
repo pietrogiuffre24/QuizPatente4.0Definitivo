@@ -1,0 +1,30 @@
+ id='qp-fix-1712'
+(function(){function training(){var h=location.hash||'';
+return h.indexOf('/quiz')>=0&&h.indexOf('/exam')<0;
+}
+document.addEventListener('click',function(e){if(!training()||e.isTrusted)return;
+var b=e.target&&e.target.closest?e.target.closest('button'):null;
+if(b){e.preventDefault();
+e.stopImmediatePropagation();
+e.stopPropagation();
+}
+}
+,true);
+var mo=new MutationObserver(function(){if(!training())return;
+var box=document.querySelector('.explanation-box');
+if(box&&!box.dataset.qp1712){box.dataset.qp1712='1';
+setTimeout(function(){try{box.scrollIntoView({block:'nearest',behavior:'smooth'}
+);
+}
+catch(_){}
+}
+,60);
+}
+}
+);
+try{mo.observe(document.documentElement,{childList:true,subtree:true}
+);
+}
+catch(_){}
+}
+)();

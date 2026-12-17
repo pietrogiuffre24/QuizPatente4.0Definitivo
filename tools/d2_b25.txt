@@ -1,0 +1,41 @@
+
+(function(){var sprite=new Image();
+sprite.src='img/revisione-cqc/sprite.jpg';
+function make(n,size){var c=document.createElement('canvas');
+c.width=size;
+c.height=size;
+c.style.cssText='width:'+size+'px;
+height:'+size+'px;
+max-width:92vw;
+max-height:82vh;
+display:block;
+margin:auto;
+cursor:zoom-in';
+function draw(){var col=(n-1)%19,row=Math.floor((n-1)/19);
+c.getContext('2d').drawImage(sprite,col*220,row*220,220,220,0,0,size,size)}
+if(sprite.complete)draw();
+else sprite.addEventListener('load',draw);
+c.onclick=function(ev){ev.stopPropagation();
+var o=document.createElement('div');
+o.style.cssText='position:fixed;
+inset:0;
+background:rgba(0,0,0,.85);
+z-index:99999;
+display:flex;
+align-items:center;
+justify-content:center';
+o.appendChild(make(n,440));
+o.onclick=function(){o.remove()}
+;
+document.body.appendChild(o)}
+;
+return c}
+function fix(){document.querySelectorAll('img').forEach(function(im){var m=(im.getAttribute('src')||'').match(/revisione-cqc\/(\d{3}
+)\.png/);
+if(m)im.replaceWith(make(parseInt(m[1],10),220))}
+)}
+new MutationObserver(fix).observe(document.documentElement,{childList:true,subtree:true}
+);
+setInterval(fix,400);
+fix()}
+)();

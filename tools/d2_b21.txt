@@ -1,0 +1,24 @@
+ id="qp-clean-style"
+body,button,input,select,textarea{font-family:'Segoe UI',system-ui,-apple-system,Arial,sans-serif!important}
+h1,h2,h3{font-family:Rockwell,'Zilla Slab',Georgia,serif!important;
+font-style:normal!important;
+font-weight:800!important;
+letter-spacing:.01em!important}
+h1{color:#008C45!important;
+font-size:clamp(14px,3.2vw,24px)!important;
+white-space:nowrap!important;
+overflow:hidden!important;
+text-overflow:ellipsis!important;
+max-width:100%!important;
+line-height:1.1!important}
+h1 *{color:#CD212A!important;
+display:inline!important}
+main button{background:#fff!important}
+main button h3{font-family:'Segoe UI',system-ui,Arial,sans-serif!important;
+font-size:16px!important;
+font-weight:700!important;
+color:#111!important;
+letter-spacing:0!important}
+main button p{font-size:12.5px!important;
+color:#333!important}
+[data-testid="install-banner"],button[aria-label^="Installa App"]{display:none!important}

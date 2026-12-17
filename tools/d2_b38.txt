@@ -1,0 +1,66 @@
+ id='qp-fix-1712b'
+(function(){function training(){var h=location.hash||'';
+return h.indexOf('/quiz')>=0&&h.indexOf('/exam')<0;
+}
+var map=null;
+function load(){if(map)return;
+map={}
+;
+fetch('database_quiz.json?v=1712b').then(function(r){return r.json();
+}
+).then(function(d){(d.extra||[]).forEach(function(q){if(q&&q.text&&q.explanation)map[q.text.replace(/\s+/g,' ').trim()]=q.explanation;
+}
+);
+check();
+}
+).catch(function(){}
+);
+}
+function check(){if(!training())return;
+load();
+var main=document.querySelector('main');
+if(!main)return;
+var txt=main.innerText||'';
+if(txt.indexOf('Risposta esatta')<0)return;
+if(main.querySelector('.qp1712-expl'))return;
+if(main.querySelector('.explanation-box'))return;
+var ps=main.querySelectorAll('p,div');
+for(var i=0;
+i<ps.length;
+i++){var t=(ps[i].innerText||'').replace(/\s+/g,' ').trim();
+if(map&&map[t]){var d=document.createElement('div');
+d.className='qp1712-expl';
+d.style.cssText='margin:14px auto;
+max-width:760px;
+background:#ecfdf5;
+border:1px solid #86efac;
+color:#14532d;
+border-radius:14px;
+padding:14px 16px;
+font-size:17px;
+line-height:1.45;
+text-align:left';
+d.innerHTML='<b>Spiegazione:</b> ';
+d.appendChild(document.createTextNode(map[t]));
+var btns=main.querySelectorAll('button');
+var ref=null;
+for(var j=0;
+j<btns.length;
+j++){if((btns[j].textContent||'').trim().toUpperCase()==='AVANTI')ref=btns[j];
+}
+if(ref&&ref.parentNode)ref.parentNode.insertBefore(d,ref);
+else main.appendChild(d);
+break;
+}
+}
+}
+var mo=new MutationObserver(function(){check();
+}
+);
+try{mo.observe(document.documentElement,{childList:true,subtree:true}
+);
+}
+catch(_){}
+setInterval(check,800);
+}
+)();

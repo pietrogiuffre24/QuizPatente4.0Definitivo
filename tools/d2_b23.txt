@@ -1,0 +1,94 @@
+ id="qp-min"
+(function(){var PAL=['rgb(225, 29, 72)','rgb(249, 115, 22)','rgb(217, 119, 6)','rgb(22, 163, 74)','rgb(2, 132, 199)','rgb(124, 58, 237)','rgb(219, 39, 119)','rgb(8, 145, 178)'];
+var touched=[];
+var busy=false;
+function S(e,p,v){if(e.style.getPropertyValue(p)!==v||e.style.getPropertyPriority(p)!=='important')e.style.setProperty(p,v,'important')}
+function T(e){if(touched.indexOf(e)<0)touched.push(e)}
+function clearChrome(){touched.forEach(function(e){['color','background-color','border-color','filter'].forEach(function(p){e.style.removeProperty(p)}
+)}
+);
+touched=[]}
+function apply(){if(busy)return;
+busy=true;
+try{var adm=sessionStorage.getItem('qp_admin_entry')==='1';
+document.querySelectorAll('[data-testid="install-banner"],button,a,div,p,span,h2,h3,label,li,strong,small').forEach(function(e){var t=(e.textContent||'').trim();
+if(e.getAttribute('data-testid')==='install-banner'||t==='Installa App'||t==='Cambia allievo')S(e,'display','none');
+if(e.children.length===0&&(t.indexOf('Quiz Patente 4.0')>-1||t.indexOf('QUIZ PATENTE 4.0')>-1))e.textContent=t.replace('4.0','5.0');
+if(t==='4.0'&&e.parentElement&&e.parentElement.textContent.indexOf('QUIZ PATENTE')>-1)e.textContent='5.0'}
+);
+document.querySelectorAll('body>div').forEach(function(d){if(getComputedStyle(d).position==='fixed'&&(d.textContent||'').indexOf('Quiz Patente 5.0')>-1){S(d,'background-color','rgb(244, 245, 240)');
+S(d,'color','rgb(205, 33, 42)')}
+}
+);
+document.querySelectorAll('button,a').forEach(function(el){if((el.textContent||'').trim()==='Admin'){var d=adm?'':'none';
+if(el.style.display!==d)el.style.display=d}
+}
+);
+var main=document.querySelector('main');
+var cards=main?Array.prototype.slice.call(main.querySelectorAll('button[data-testid^="category-card-"],button[data-testid^="license-card-"]')):[];
+var isAdmin=location.hash.indexOf('#/admin')===0;
+if(isAdmin&&main){document.body.classList.remove('qp-min','qp-min-home','qp-min-cat');
+document.body.classList.add('qp-admin-min');
+S(document.body,'background-color','rgb(255, 255, 255)');
+S(main,'background-color','rgb(255, 255, 255)');
+document.querySelectorAll('button,a,img').forEach(function(el){if(main.contains(el)||el.closest('#qp-box'))return;
+T(el);
+S(el,'color','rgb(17, 17, 17)');
+if(el.tagName==='IMG')S(el,'filter','grayscale(1)');
+else{S(el,'background-color','rgb(255, 255, 255)');
+S(el,'border-color','rgb(204, 204, 204)')}
+el.querySelectorAll('*').forEach(function(x){if(main.contains(x))return;
+T(x);
+S(x,'color','rgb(17, 17, 17)')}
+)}
+)}
+else if(!main||!cards.length){document.body.classList.remove('qp-min','qp-min-home','qp-min-cat','qp-admin-min');
+if(document.body.style.getPropertyValue('background-color')==='rgb(255, 255, 255)')document.body.style.removeProperty('background-color');
+if(main&&main.style.getPropertyValue('background-color')==='rgb(255, 255, 255)')main.style.removeProperty('background-color');
+clearChrome()}
+else{document.body.classList.remove('qp-admin-min');
+document.body.classList.add('qp-min');
+document.body.classList.toggle('qp-min-cat',cards.some(function(b){return b.getAttribute('data-testid').indexOf('license-')===0}
+));
+document.body.classList.toggle('qp-min-home',cards.some(function(b){return b.getAttribute('data-testid').indexOf('category-')===0}
+));
+S(document.body,'background-color','rgb(255, 255, 255)');
+S(main,'background-color','rgb(255, 255, 255)');
+var groups={c:0,l:0}
+;
+cards.forEach(function(b){var k=b.getAttribute('data-testid').indexOf('category-')===0?'c':'l';
+var col=PAL[groups[k]%PAL.length];
+groups[k]++;
+S(b,'background-color','rgb(255, 255, 255)');
+S(b,'border-width','1px');
+S(b,'border-style','solid');
+S(b,'border-color',col);
+S(b,'box-shadow','none');
+b.querySelectorAll('*').forEach(function(x){S(x,'color','rgb(17, 17, 17)');
+S(x,'background-color','rgba(0, 0, 0, 0)')}
+);
+var bar=b.querySelector(':scope>span:first-child');
+if(bar)S(bar,'display','none');
+if(k==='c')b.querySelectorAll('div.flex-wrap').forEach(function(x){S(x,'display','none')}
+)}
+);
+main.querySelectorAll('span').forEach(function(s){if(!s.textContent.trim()&&s.style.backgroundColor)S(s,'display','none')}
+);
+document.querySelectorAll('button,a,img').forEach(function(el){if(main.contains(el)||el.closest('#qp-box'))return;
+T(el);
+S(el,'color','rgb(17, 17, 17)');
+if(el.tagName==='IMG')S(el,'filter','grayscale(1)');
+else{S(el,'background-color','rgb(255, 255, 255)');
+S(el,'border-color','rgb(204, 204, 204)')}
+el.querySelectorAll('*').forEach(function(x){if(main.contains(x))return;
+T(x);
+S(x,'color','rgb(17, 17, 17)')}
+)}
+)}
+}
+catch(e){}
+busy=false}
+apply();
+setInterval(apply,100);
+/* intervallo senza observer */}
+)();

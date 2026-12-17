@@ -1,0 +1,5 @@
+ id="qp-fix-1612-style"
+button{animation:none!important;
+transition:none!important}
+button,button *{text-shadow:none!important;
+-webkit-text-stroke:0!important}

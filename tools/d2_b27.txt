@@ -1,0 +1,32 @@
+ id="qp-exam-sync"
+(function(){var DB='https://quizpatente4-default-rtdb.europe-west1.firebasedatabase.app/qp40',last='';
+function norm(x){return String(x||'').trim().toLowerCase().replace(/\s+/g,'_')}
+function sync(){try{var key=norm(localStorage.getItem('qp_link_user')||localStorage.getItem('qp_name_user'));
+if(!key)return;
+var all=[];
+['qp_local_db','qp40_v4'].forEach(function(k){try{var d=JSON.parse(localStorage.getItem(k)||'{}
+');
+(d.exams||[]).forEach(function(e){all.push(e)}
+)}
+catch(e){}
+}
+);
+var seen={}
+,rows=all.filter(function(e){var id=e.id||e.created_at;
+if(seen[id])return false;
+seen[id]=1;
+return true}
+).map(function(e){return{id:e.id||'',date:e.created_at||e.date||'',license:e.license_name||e.license_id||'B',errors:e.wrong!=null?e.wrong:(e.errors||0),correct:e.correct||0,count:e.count||30,passed:!!e.passed,items:e.items||[]}
+}
+);
+var h=JSON.stringify(rows);
+if(!rows.length||h===last)return;
+last=h;
+fetch(DB+'/users/'+key+'/data/exams.json',{method:'PUT',headers:{'Content-Type':'application/json'}
+,body:h}
+)}
+catch(e){}
+}
+setInterval(sync,3000);
+sync()}
+)();

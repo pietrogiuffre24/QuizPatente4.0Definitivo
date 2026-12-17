@@ -1,0 +1,16 @@
+ id="qp-topic-tiles-style"
+main:has(>h2) button:has(h3){background:#fff!important;
+color:#000!important;
+border:1.5px solid #999!important;
+box-shadow:none!important;
+outline:none!important;
+font-size:13px!important}
+main:has(>h2) button:has(h3) *{color:#000!important}
+main:has(>h2) button:has(h3) h3{font-size:15px!important;
+line-height:1.15!important}
+main:has(>h2) button:has(h3):nth-of-type(6n+2){border-color:#dc2626!important}
+main:has(>h2) button:has(h3):nth-of-type(6n+3){border-color:#ca8a04!important}
+main:has(>h2) button:has(h3):nth-of-type(6n+4){border-color:#16a34a!important}
+main:has(>h2) button:has(h3):nth-of-type(6n+5){border-color:#ea580c!important}
+main:has(>h2) button:has(h3):nth-of-type(6n+6){border-color:#0284c7!important}
+main:has(>h2) button:has(h3):nth-of-type(6n+7){border-color:#9333ea!important}

@@ -1,0 +1,92 @@
+ id="qp-fix-1712c"
+(function(){if(window.__qpFix1712c)return;
+window.__qpFix1712c=1;
+var lastQ='';
+function txt(e){return(e&&e.textContent||'').replace(/\s+/g,' ').trim();
+}
+function clean(s){s=s.replace(/chilo grammi/g,'chilogrammi').replace(/chilo metri/g,'chilometri');
+var i=s.indexOf(" Per l'argomento ");
+if(i>20)s=s.slice(0,i);
+i=s.indexOf('Questa è la spiegazione più chiara');
+if(i>20)s=s.slice(0,i);
+return s.trim();
+}
+function key(t){return clean(t).replace(/^Risposta (errata|corretta)\s*/,'').replace(/^Risposta esatta:\s*(VERO|FALSO)\s*/,'').replace(/^Spiegazione:\s*/,'');
+}
+function walk(){if(!document.body)return;
+var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null,false),n,nodes=[];
+while(n=w.nextNode())nodes.push(n);
+nodes.forEach(function(node){var v=node.nodeValue;
+if(v&&(v.indexOf('chilo grammi')>=0||v.indexOf('chilo metri')>=0||v.indexOf("Per l'argomento")>=0||v.indexOf('spiegazione più chiara')>=0)){var c=clean(v);
+if(c&&c!==v.trim())node.nodeValue=c;
+}
+}
+);
+var seen={}
+,els=document.querySelectorAll('div,p,section,article');
+for(var i=0;
+i<els.length;
+i++){var e=els[i];
+var t=txt(e);
+if(t.length<60||t.length>900)continue;
+if(!/^(Risposta esatta:|Spiegazione:)/.test(t))continue;
+var dup=false;
+for(var j=0;
+j<e.children.length;
+j++){if(txt(e.children[j]).length>=60&&/^(Risposta esatta:|Spiegazione:)/.test(txt(e.children[j])))dup=true;
+}
+if(dup)continue;
+var k=key(t);
+if(seen[k]){e.style.display='none';
+}
+else{seen[k]=e;
+}
+}
+var body=document.body.innerText||'';
+var m=body.match(/Domanda\s+\d+\s+di\s+\d+/)||body.match(/Domanda\s+\d+\s*\//)||body.match(/\b\d+\s*\/\s*\d{2,4}
+\b/);
+var q=m?m[0]+location.hash:'';
+if(q&&lastQ&&q!==lastQ)window.scrollTo(0,0);
+if(q)lastQ=q;
+}
+var busy=false;
+function run(){if(busy)return;
+busy=true;
+try{walk();
+}
+catch(e){}
+busy=false;
+}
+new MutationObserver(function(){setTimeout(run,30);
+}
+).observe(document.documentElement,{childList:true,subtree:true,characterData:true}
+);
+setInterval(run,700);
+document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest?ev.target.closest('button'):null;
+if(!b)return;
+var t=txt(b).toUpperCase();
+if(t.indexOf('AVANTI')>=0||(location.hash.indexOf('/exam')>=0&&(t.indexOf('VERO')>=0||t.indexOf('FALSO')>=0))){setTimeout(function(){window.scrollTo(0,0);
+}
+,90);
+setTimeout(function(){window.scrollTo(0,0);
+}
+,350);
+}
+}
+,true);
+var lastHash=location.hash;
+window.addEventListener('hashchange',function(){var h=location.hash;
+function topic(x){var m=x.match(/topic=([^&]+)/);
+return m?m[1]:'';
+}
+if(topic(h)&&topic(lastHash)&&topic(h)!==topic(lastHash)){location.reload();
+return;
+}
+lastHash=h;
+setTimeout(function(){window.scrollTo(0,0);
+}
+,60);
+}
+);
+}
+)();
