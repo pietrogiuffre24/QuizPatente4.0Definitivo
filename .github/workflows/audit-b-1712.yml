@@ -11,7 +11,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install -q pypdf
+      - run: pip install -q pypdf cryptography
       - run: python tools/fix_b_1712.py
       - name: Commit modifiche se presenti
         run: |
