@@ -11,4 +11,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python tools/audit_b_1712.py
+      - run: pip install -q pypdf
+      - run: python tools/fix_b_1712.py
+      - name: Commit modifiche se presenti
+        run: |
+          git config user.name 'QuizPatente fix'
+          git config user.email 'actions@github.com'
+          git add database_quiz.json index.html
+          git diff --cached --quiet || git commit -m 'Fix B 17/12: spiegazioni, testi completi, avanzamento allenamento'
+          git push
