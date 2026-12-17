@@ -2,28 +2,15 @@ import json,collections,re,os
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 qs=json.load(open(os.path.join(ROOT,'database_quiz.json'),encoding='utf-8')).get('extra') or []
 idx=open(os.path.join(ROOT,'index.html'),encoding='utf-8',errors='ignore').read()
-xp=open(os.path.join(ROOT,'xp/index.html'),encoding='utf-8',errors='ignore').read()
-for name,s in [('index',idx),('xp',xp)]:
-    for ph in ['attraversare','incrocio in figura','corsia B','sprite','revisione-cqc','qpFixNative','slice(0,50)','slice(0, 50)','substring(0,50)','__c=','__c =']:
-        pos=[m.start() for m in re.finditer(re.escape(ph),s)]
-        print('PHRASE',name,ph,len(pos),pos[:10])
-        for i in pos[:3]: print('PCTX',name,ph,repr(s[max(0,i-260):i+420].replace(chr(10),' ')))
 for q in qs:
-    t=(q.get('text') or '').lower()
-    if 'attraversare' in t and 'incrocio' in t: print('ATTRAV',q.get('group'),q.get('topic'),q.get('id'),'ans=',q.get('answer'),'img=',q.get('image'),'txt=',repr(q.get('text')))
-for q in qs:
-    t=(q.get('text') or '').lower()
-    if 'corsia b' in t or ('corsia' in t and q.get('topic')=='b06'): print('CORSIA',q.get('group'),q.get('topic'),q.get('id'),'ans=',q.get('answer'),'img=',q.get('image'),'txt=',repr(q.get('text')))
-figmap=set(re.findall(r'"([0-9a-f]{8}-[0-9a-f-]{27,})":"https://ialacolreg',idx))
-print('FIGMAP_KEYS',len(figmap))
-def fig(t): return bool(re.search(r'raffigurat|in figura|nella figura|della figura|figura \d|incrocio rappresentato',t,re.I))
-fn=[q for q in qs if fig(q.get('text') or '') and not q.get('image')]
-print('FN_COVERED',collections.Counter((q.get('group'),q.get('id') in figmap) for q in fn))
-for q in fn:
-    if q.get('id') not in figmap: print('FN_UNCOV',q.get('group'),q.get('topic'),q.get('id'),repr(q.get('text')))
-print('TOPIC_SAMPLES')
-for g in sorted(set(q.get('group') for q in qs)):
-    for top in sorted(set(q.get('topic') for q in qs if q.get('group')==g)):
-        q=next(x for x in qs if x.get('group')==g and x.get('topic')==top)
-        print('TS',g,top,'n=',sum(1 for x in qs if x.get('group')==g and x.get('topic')==top),'id=',q.get('id'),'img=',q.get('image'),'txt=',repr((q.get('text') or '')[:110]))
-print('AUDIT6_DONE')
+    if '637' in str(q.get('image')): print('FIG637',q.get('id'),'ans=',q.get('answer'),'len=',len(q.get('text') or ''),'txt=',repr(q.get('text')),'expl=',repr(q.get('explanation')))
+for ph in ['firebasedatabase','/questions','questions.json','extra','b14','figura_637','qp40']:
+    pos=[m.start() for m in re.finditer(re.escape(ph),idx)]
+    print('PH',ph,len(pos),pos[:15])
+    for i in pos[:5]: print('CTX',ph,repr(idx[max(0,i-240):i+380].replace(chr(10),' ')))
+def fig(t): return bool(re.search(r'raffigurat|in figura|nella figura|della figura|figura \d',t,re.I))
+fn=[q for q in qs if q.get('group')=='nautica' and fig(q.get('text') or '') and not q.get('image')]
+for q in fn[:8]: print('NAUTFN',q.get('topic'),q.get('id'),'opts=',q.get('options'),'ans=',q.get('answer'),'txt=',repr(q.get('text')))
+for g,top in [('sup','s06'),('cap','k1'),('cap','k4'),('nautica','n5'),('nautica','n1')]:
+    for q in [x for x in qs if x.get('group')==g and x.get('topic')==top][:3]: print('SAMPLE',g,top,q.get('id'),'img=',q.get('image'),'txt=',repr(q.get('text')))
+print('AUDIT7_DONE')
