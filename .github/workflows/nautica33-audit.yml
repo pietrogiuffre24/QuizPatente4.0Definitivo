@@ -10,33 +10,59 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: OCR listato MIT
+      - name: OCR e template MIT
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr-ita > /dev/null
-          pip install -q pypdf pillow pytesseract
+          pip install -q pymupdf pillow pytesseract opencv-python-headless numpy
           python3 - <<'PY'
-          import urllib.request,io,re,json
-          from pypdf import PdfReader
-          import pytesseract
-          url='https://www.mit.gov.it/nfsmitgov/files/media/normativa/2022-02/ALLEGATO%20A%20DD%2010%20DEL%2025GEN2022.pdf'
-          req=urllib.request.Request(url,headers={'User-Agent':'Mozilla/5.0'})
-          data=urllib.request.urlopen(req,timeout=60).read()
-          rd=PdfReader(io.BytesIO(data))
-          out=[f'pages {len(rd.pages)} bytes {len(data)}']
-          for pi,page in enumerate(rd.pages):
-              imgs=list(page.images)
-              if not imgs: continue
-              im=imgs[0].image.convert('RGB')
-              if pi==0: out.append(f'page image size {im.size} images {len(imgs)}')
-              small=im.copy(); small.thumbnail((1200,1700))
-              t=pytesseract.image_to_string(small,lang='ita')
-              out.append(f'\n=== PAGE {pi+1} ===')
-              out.append(t)
+          import urllib.request,io,re
+          import fitz, pytesseract, cv2, numpy as np
+          from PIL import Image
+          def get(u):
+              req=urllib.request.Request(u,headers={'User-Agent':'Mozilla/5.0'})
+              return urllib.request.urlopen(req,timeout=60).read()
+          data=get('https://www.mit.gov.it/nfsmitgov/files/media/normativa/2022-02/ALLEGATO%20A%20DD%2010%20DEL%2025GEN2022.pdf')
+          doc=fitz.open(stream=data,filetype='pdf')
+          out=[f'pages {len(doc)}']
+          pages=[]; ocr=[]
+          for pi,page in enumerate(doc):
+              txt=page.get_text()
+              if pi<2: out.append(f'fitz text page{pi+1} len {len(txt)} {txt[:500]}')
+              pix=page.get_pixmap(matrix=fitz.Matrix(2,2))
+              im=Image.frombytes('RGB',(pix.width,pix.height),pix.samples)
+              pages.append(im)
+              t=pytesseract.image_to_string(im,lang='ita')
+              ocr.append(t)
+              out.append(f'\n=== PAGE {pi+1} ===\n'+t)
           open('audit-mit-ocr.txt','w',encoding='utf-8').write('\n'.join(out))
-          print('done')
+          cand=[i for i,t in enumerate(ocr) if re.search(r'figura|fanali|pesca a strascico|uomo in mare|ormeggio di poppa',t,re.I)]
+          print('candidate pages',[i+1 for i in cand],flush=True)
+          res=[f'candidate pages {[i+1 for i in cand]}']
+          grays={i:cv2.cvtColor(np.array(pages[i]),cv2.COLOR_RGB2GRAY) for i in cand}
+          for n in [19,23,27,29]+list(range(34,60)):
+              raw=get(f'https://ialacolreg.com/images/official-banks/it-patente-nautica/figura-{n}.webp')
+              tim=Image.open(io.BytesIO(raw)).convert('RGB')
+              best=[]
+              for w in [120,150,180,210,240,280]:
+                  h=int(tim.height*w/tim.width)
+                  tg=cv2.cvtColor(np.array(tim.resize((w,h))),cv2.COLOR_RGB2GRAY)
+                  for i in cand:
+                      r=cv2.matchTemplate(grays[i],tg,cv2.TM_CCOEFF_NORMED)
+                      _,mx,_,loc=cv2.minMaxLoc(r)
+                      best.append((float(mx),i+1,loc,w))
+              best.sort(reverse=True)
+              # migliori per pagina distinta
+              seen=[]; top=[]
+              for b in best:
+                  if b[1] in seen: continue
+                  seen.append(b[1]); top.append(b)
+                  if len(top)>=3: break
+              res.append(f'FIG {n} top {top}')
+              print(res[-1],flush=True)
+          open('audit-nautica33.txt','w',encoding='utf-8').write('\n'.join(res))
           PY
           git config user.name github-actions
           git config user.email github-actions@github.com
-          git add audit-mit-ocr.txt
-          git diff --cached --quiet || git commit -m "OCR listato MIT allegato A"
+          git add audit-mit-ocr.txt audit-nautica33.txt
+          git diff --cached --quiet || git commit -m "OCR e template figure listato MIT"
           git push
