@@ -1,0 +1,32 @@
+name: fix-splash-1712b
+on:
+  push:
+    paths: ['.github/workflows/fix-splash-1712b.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'PY'
+          import re,sys,subprocess
+          s=open('index.html',encoding='utf-8').read()
+          if 'qp-direct-home-1712' in s: print('already');sys.exit(0)
+          js="try{var h=location.hash;if((!h||h==='#/'||h==='#/splash')&&(localStorage.getItem('qp_link_token')||localStorage.getItem('qp_user')))location.replace(location.pathname+location.search+'#/home')}catch(e){}"
+          open('/tmp/chk.js','w').write(js)
+          r=subprocess.run(['node','--check','/tmp/chk.js'],capture_output=True,text=True)
+          if r.returncode!=0: print(r.stderr);sys.exit(1)
+          tag='<script id="qp-direct-home-1712">'+js+'</script>'
+          s2,n=re.subn(r'(<style id="qp-splash-1712">.*?</style>)',r'\1'+tag,s,count=1,flags=re.S)
+          if n!=1: print('FAIL anchor',n);sys.exit(1)
+          s=re.sub(r'contorni-fermi-1712-\d','contorni-fermi-1712-5',s2,count=1)
+          open('index.html','w',encoding='utf-8').write(s);print('ok',len(s))
+          PY
+          git config user.name fix
+          git config user.email fix@users.noreply.github.com
+          git add index.html
+          git diff --cached --quiet || git commit -m 'ingresso diretto senza INIZIA 1712'
+          git push
