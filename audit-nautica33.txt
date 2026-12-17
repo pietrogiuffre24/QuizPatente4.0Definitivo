@@ -1,2 +1,0 @@
-https://quizpatente4-default-rtdb.europe-west1.firebasedatabase.app/qp40/users/testfigure2026.json {"blocked":false,"createdAt":1797530864590,"firstName":"TESTFIGURE","lastName":"DAELIMINARE","linkToken":"0ed7390b4fec56e1acdc77747e38be3aee40","name":"testfigure2026"}
-https://quizpatente4-default-rtdb.europe-west1.firebasedatabase.app/qp40/testfigure2026.json ERR HTTP Error 401: Unauthorized
