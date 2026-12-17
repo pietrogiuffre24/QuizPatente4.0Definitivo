@@ -10,21 +10,26 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Formato link
+      - name: Link temporaneo
         run: |
           python3 - <<'PY'
-          import re
+          import re,urllib.request,json
+          t=open('admin.html',encoding='utf-8',errors='ignore').read()
+          urls=re.findall(r'https://[A-Za-z0-9._/-]*firebase[A-Za-z0-9._/-]*',t)
+          print(urls)
           out=[]
-          for f in ['admin.html','index.html']:
-              t=open(f,encoding='utf-8',errors='ignore').read()
-              for pat in [r'URLSearchParams',r'location\.search',r'copyLink',r'\?a=',r'\?u=',r'token',r'personale']:
-                  for m in list(re.finditer(pat,t))[:8]:
-                      out.append(f"{f} {pat} {t[max(0,m.start()-250):m.start()+350].replace(chr(10),' ')}")
-          open('audit-nautica33.txt','w',encoding='utf-8').write('\n'.join(out))
-          print(len(out))
+          for base in sorted(set(urls)):
+              base=base.rstrip('/')
+              for suffix in ['/users/testfigure2026.json','testfigure2026.json']:
+                  u=base+suffix if base.endswith('/') or suffix.startswith('/') else base+'/'+suffix
+                  try:
+                      data=urllib.request.urlopen(u,timeout=20).read().decode()
+                      out.append(u+' '+data[:500])
+                  except Exception as e: out.append(u+' ERR '+str(e))
+          open('audit-nautica33.txt','w').write('\n'.join(out))
           PY
           git config user.name github-actions
           git config user.email github-actions@github.com
           git add audit-nautica33.txt
-          git diff --cached --quiet || git commit -m "Formato link allievo"
+          git diff --cached --quiet || git commit -m "Link allievo temporaneo verifica"
           git push
