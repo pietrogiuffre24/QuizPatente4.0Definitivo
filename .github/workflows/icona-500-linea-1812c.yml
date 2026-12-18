@@ -6,7 +6,7 @@ on:
       - '.github/workflows/icona-500-linea-1812c.yml'
 permissions:
   contents: write
-  workflows: write
+  # solo contenuti
 jobs:
   icona:
     runs-on: ubuntu-latest
@@ -80,14 +80,14 @@ jobs:
           s = s.replace(r'icon\.svg', r'icon-512\.png')
           p.write_text(s, encoding='utf-8')
           print('build_offline icon-512', 'icon-512.png' in s)
-          p = pathlib.Path('.github/workflows/build-setup.yml')
+          pass  # build-setup gia aggiornato a mano
           s = p.read_text(encoding='utf-8')
-          s = re.sub(r'500(?:nuova2|vera|linea)-1812', '500foto-1812', s)
-          s = s.replace('rsvg-convert -w 512 -h 512 icon.svg -o setup-files/icon.png', 'cp icon-512.png setup-files/icon.png')
-          s = s.replace('cp setup-files/icon.png setup-files/icon.ico', 'cp icon.ico setup-files/icon.ico')
-          s = s.replace('cp icon.svg icon.png icon.ico "$PKG/"', 'cp icon.svg icon-512.png icon-192.png icon-180.png icon-maskable-512.png apple-touch-icon.png favicon.ico setup-files/icon.png setup-files/icon.ico "$PKG/"')
+          pass
+          pass
+          pass
+          pass
           p.write_text(s, encoding='utf-8')
-          print('build-setup ok', 'cp icon-512.png setup-files/icon.png' in s, 'cp icon.ico setup-files/icon.ico' in s)
+          print('build-setup gia aggiornato a mano')
           print('fatto')
           PY
       - name: Commit icona
