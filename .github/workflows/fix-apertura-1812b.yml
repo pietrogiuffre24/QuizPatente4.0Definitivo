@@ -1,0 +1,33 @@
+name: Fix apertura 1812b
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pulizia una tantum prima di togliere splash
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          p = pathlib.Path('index.html')
+          s = p.read_text(encoding='utf-8')
+          clean = '''function cleanOnce(){var els=document.querySelectorAll("main *"),i,e,t;for(i=0;i<els.length;i++){e=els[i];t=(e.textContent||"").replace(/\\s+/g," ").trim();if(e.children.length===0&&t==="4.0")e.textContent="5.0";if(e.tagName==="BUTTON"&&t.indexOf("Installa App")===0){var par=e.parentElement;if(par&&par.tagName!=="MAIN")par.style.display="none";else e.style.display="none"}}var nums=document.querySelectorAll("[data-testid^='category-card-'] span");for(i=0;i<nums.length;i++){t=(nums[i].textContent||"").replace(/\\s+/g,"");if(/^\\d\\d$/.test(t))nums[i].style.display="none"}}'''
+          old1 = 'var tries=0;(function waitReady()'
+          assert old1 in s and 'cleanOnce' not in s
+          s = s.replace(old1, 'var tries=0;' + clean + '(function waitReady()', 1)
+          old2 = 'if(ready||tries++>30){if(sp.parentNode)sp.parentNode.removeChild(sp)}'
+          assert old2 in s
+          s = s.replace(old2, 'if(ready||tries++>30){cleanOnce();setTimeout(cleanOnce,350);if(sp.parentNode)sp.parentNode.removeChild(sp)}', 1)
+          p.write_text(s, encoding='utf-8')
+          print('pulizia una tantum inserita')
+          PY
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git diff --cached --quiet || git commit -m "apertura pulita: home senza 4.0, banner e numeri duplicati 1812b"
+          git push
