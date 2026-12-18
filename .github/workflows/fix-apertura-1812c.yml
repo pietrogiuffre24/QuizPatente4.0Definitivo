@@ -1,0 +1,37 @@
+name: Fix apertura 1812c
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Splash con Verifica link personale, home intatta
+        run: |
+          python3 - <<'PY'
+          import pathlib, re
+          p = pathlib.Path('index.html')
+          s = p.read_text(encoding='utf-8')
+          s = s.replace('<p id="qp-splash-msg"></p>', '<p id="qp-splash-msg">Verifica link personale…</p>', 1)
+          s, n = re.subn(r'function cleanOnce\(\)\{.*?\}\(function waitReady', '(function waitReady', s, count=1, flags=re.S)
+          print('cleanOnce rimosso', n)
+          s = s.replace('cleanOnce();setTimeout(cleanOnce,350);', '', 1)
+          interval = '''setInterval(function(){syncAdmin();addButtons();document.title="Quiz Patente 5.0";var bg=document.body&&document.body.style;if(bg&&!document.querySelector("[data-testid='quiz-screen']")){bg.backgroundColor="#F4F5F0";var mn=document.querySelector("main");if(mn)mn.style.backgroundColor="#F4F5F0";var cats=document.querySelectorAll("[data-testid^='category-card-']");for(var i=0;i<cats.length;i++)cats[i].style.backgroundColor="#F4F5F0"}document.querySelectorAll("*").forEach(function(el){if(el.children.length===0&&el.textContent){if(el.textContent.indexOf("QUIZ PATENTE 4.0")!==-1)el.textContent=el.textContent.replace(/QUIZ PATENTE 4\\.0/g,"QUIZ PATENTE 5.0");if(el.textContent.trim()==="4.0")el.textContent="5.0"}});var cars=document.querySelectorAll("img[src*='icon.svg']");cars.forEach(function(im){im.style.filter="none"});var h1=document.querySelector("h1");if(h1&&h1.textContent.indexOf("Quiz Patente 5.0")!==-1&&!document.getElementById("qp-splash-title")){var tt=document.createElement("p");tt.id="qp-splash-title";tt.textContent="Quiz Patente 5.0";tt.style.cssText="text-align:center;font-weight:800;color:#14532d;margin:4px 0";h1.parentNode.insertBefore(tt,h1)}document.querySelectorAll("button").forEach(function(b){var t=(b.textContent||"").trim();if(t.indexOf("Installa App")===0){var par=b.parentElement;if(par)par.style.display="none"}});var cn=norm(curName());if(!adminMode()&&!ls("qp_link_user")&&cn&&cn!=="pietro"&&cn!=="admin")overlay(MSG)},1000)'''
+          s, n = re.subn(r'setInterval\(function\(\)\{syncAdmin\(\);addButtons\(\);document\.title="Quiz Patente 5\.0";var cn=norm\(curName\(\)\);if\(!adminMode\(\)&&!ls\("qp_link_user"\)&&cn&&cn!=="pietro"&&cn!=="admin"\)overlay\(MSG\)\},1000\)', lambda m: interval, s, count=1)
+          print('interval home ripristinato', n); assert n == 1
+          house = '''<script id="qp-housekeeping-1712">(function(){var busy=false;function clean(){if(busy)return;busy=true;try{var els=document.querySelectorAll('button,span,p,h1,h2,h3,div');for(var i=0;i<els.length;i++){var el=els[i];var t=(el.textContent||'').trim();if(el.tagName==='BUTTON'&&(t==='Admin'||t==='Cambia allievo'||t==='Allievi')){el.style.display='none'}if(el.children.length===0&&t){if(t.indexOf('QUIZ PATENTE 4.0')!==-1){el.textContent=t.replace(/QUIZ PATENTE 4\\.0/g,'QUIZ PATENTE 5.0')}else if(t==='4.0'){el.textContent='5.0'}}}var inst=document.querySelectorAll('button[aria-label^="Installa App"]');for(var j=0;j<inst.length;j++){var par=inst[j].parentElement;if(par)par.style.display='none'}}catch(e){}busy=false}new MutationObserver(function(){requestAnimationFrame(clean)}).observe(document.documentElement,{childList:true,subtree:true});clean()})();</script>'''
+          if 'qp-housekeeping-1712' not in s:
+              assert '<script id="qp-exam-1812c">' in s
+              s = s.replace('<script id="qp-exam-1812c">', house + '<script id="qp-exam-1812c">', 1)
+              print('housekeeping home ripristinato')
+          p.write_text(s, encoding='utf-8')
+          PY
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git diff --cached --quiet || git commit -m "solo inizio: splash 500 Verifica link personale, home intatta 1812c"
+          git push
