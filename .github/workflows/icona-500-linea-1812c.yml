@@ -6,6 +6,7 @@ on:
       - '.github/workflows/icona-500-linea-1812c.yml'
 permissions:
   contents: write
+  workflows: write
 jobs:
   icona:
     runs-on: ubuntu-latest
