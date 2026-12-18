@@ -64,7 +64,6 @@ jobs:
           For i = 0 To UBound(candidates)
             If exe = "" And fso.FileExists(candidates(i)) Then exe = candidates(i)
           Next
-          Next
           If exe = "" Then
             MsgBox "Quiz Patente 5.0 e installato, ma su questo computer non ho trovato Chrome, Firefox o Edge." & vbCrLf & "Serve uno di questi browser gia presente sul portatile. Internet Explorer non viene usato.", vbExclamation, "Quiz Patente 5.0"
             WScript.Quit 1
@@ -76,9 +75,7 @@ jobs:
           End If
           shell.Run cmd, 1, False
           VBS
-          printf '@echo off
-start "" wscript.exe "%%~dp0AvviaQuizPatente.vbs"
-' > "$PKG/AvviaQuizPatente.bat"
+          python3 -c "open('$PKG/AvviaQuizPatente.bat','wb').write(b'@echo off\r\nstart \"\" wscript.exe \"%~dp0AvviaQuizPatente.vbs\"\r\n')"
           cat > "$PKG/LEGGIMI-INSTALLA.txt" <<'TXT'
           QUIZ PATENTE 5.0 - INSTALLAZIONE OFFLINE
           1. Scarica una volta QuizPatente5.0-Setup.exe (con internet o chiavetta USB).
