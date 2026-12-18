@@ -1,0 +1,54 @@
+name: Fix apertura 1812
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Splash statico e rimozione conflitti apertura
+        run: |
+          python3 - <<'PY'
+          import pathlib, re
+          css = '<style id="qp-splash-1812">html,body{background:#ffffff!important}#qp-splash{position:fixed;inset:0;z-index:2147483646;background:#ffffff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px;font-family:system-ui,-apple-system,sans-serif;color:#14532d}#qp-splash img{width:230px;max-width:62vw;height:auto;display:block}#qp-splash-msg{font-size:17px;margin:0;min-height:22px;line-height:1.35}button[aria-label^="Installa App"],[data-testid="admin-btn"]{display:none!important}div:has(>button[aria-label^="Installa App"]){display:none!important}</style>'
+          splash = '<div id="qp-splash" role="status"><img src="icon.svg?v=500linea-1712" alt="Quiz Patente 5.0"><p id="qp-splash-msg"></p></div>'
+          p = pathlib.Path('index.html')
+          s = p.read_text(encoding='utf-8')
+          s, n = re.subn(r'<style id="qp-splash-1712">.*?</style>', css, s, count=1)
+          print('splash style', n); assert n == 1
+          s, n = re.subn(r'body>div:has\(>h1\):has\(>p\)::before\{[^}]*\}', '', s)
+          print('logo duplicato overlay rimosso', n)
+          if 'id="qp-splash"' not in s:
+              assert '<div id="root"></div>' in s
+              s = s.replace('<div id="root"></div>', splash + '<div id="root"></div>', 1)
+              print('splash div inserito')
+          overlay_new = '''function overlay(msg){var o=document.getElementById("qp-splash");if(o){o.style.display="flex";var m=document.getElementById("qp-splash-msg");if(m)m.textContent=msg}else{var d=document.createElement("div");d.id="qp-splash";d.innerHTML="<p id='qp-splash-msg'></p>";(document.body||document.documentElement).appendChild(d);document.getElementById("qp-splash-msg").textContent=msg}var b=document.getElementById("qp-box");if(b)b.remove()}function unblock(){var o=document.getElementById("qp-link-block");if(o)o.remove();var tries=0;(function waitReady(){var sp=document.getElementById("qp-splash");if(!sp)return;var main=document.querySelector("main");var txt=main?(main.innerText||""):"";var ready=location.hash.indexOf("/admin")!==-1||!!document.querySelector("[data-testid^='category-card-']")||(txt.length>20&&txt.indexOf("Caricamento")===-1&&txt.indexOf("IL TUO NOME")===-1);if(ready||tries++>30){if(sp.parentNode)sp.parentNode.removeChild(sp)}else setTimeout(waitReady,100)})()}'''
+          s, n = re.subn(r'function overlay\(msg\)\{.*?function unblock\(\)\{var o=document\.getElementById\("qp-link-block"\);if\(o\)o\.remove\(\)\}', overlay_new, s, count=1, flags=re.S)
+          print('overlay/unblock', n); assert n == 1
+          interval_new = 'setInterval(function(){syncAdmin();addButtons();document.title="Quiz Patente 5.0";var cn=norm(curName());if(!adminMode()&&!ls("qp_link_user")&&cn&&cn!=="pietro"&&cn!=="admin")overlay(MSG)},1000)'
+          s, n = re.subn(r'setInterval\(function\(\)\{syncAdmin\(\);addButtons\(\);document\.title="Quiz Patente 5\.0";.*?overlay\(MSG\)\},1000\)', interval_new, s, count=1, flags=re.S)
+          print('interval riscritture rimosso', n); assert n == 1
+          s, n = re.subn(r'<script id="qp-housekeeping-1712">.*?</script>', '', s, flags=re.S)
+          print('housekeeping rimosso', n)
+          p.write_text(s, encoding='utf-8')
+          xp = pathlib.Path('xp/index.html')
+          x = xp.read_text(encoding='utf-8')
+          if 'id="qp-splash"' not in x:
+              xcss = '<style id="qp-splash-1812">#qp-splash{position:fixed;inset:0;z-index:2147483646;background:#ffffff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px;font-family:system-ui,-apple-system,sans-serif;color:#14532d;animation:qp-splash-out .45s ease .95s forwards}#qp-splash img{width:230px;max-width:62vw;height:auto;display:block}@keyframes qp-splash-out{to{opacity:0;visibility:hidden}}</style>'
+              xsplash = '<div id="qp-splash" role="status"><img src="../icon.svg?v=500linea-1712" alt="Quiz Patente 5.0" onerror="this.onerror=null;this.src=\'icon.svg?v=500linea-1712\'"></div>'
+              assert '</head>' in x and '<body' in x
+              x = x.replace('</head>', xcss + '</head>', 1)
+              x, n = re.subn(r'(<body[^>]*>)', r'\1' + xsplash, x, count=1)
+              assert n == 1
+              xp.write_text(x, encoding='utf-8')
+              print('xp splash inserito')
+          PY
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html xp/index.html
+          git diff --cached --quiet || git commit -m "apertura pulita: splash statico 500, via vecchia interfaccia e riscritture a timer 1812"
+          git push
