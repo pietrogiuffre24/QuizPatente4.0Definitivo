@@ -1,0 +1,99 @@
+name: icona-500-linea-1812c
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/icona-500-linea-1812c.yml'
+permissions:
+  contents: write
+jobs:
+  icona:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Converti solo la 500 a linea in PNG ICO e aggiorna riferimenti icona
+        run: |
+          python3 -m pip install --quiet Pillow
+          python3 - <<'PY'
+          import pathlib, re, json, base64, glob, shutil
+          from PIL import Image, ImageOps
+          srcs = sorted(glob.glob('media-generation-quiz-patente-500-linea*.webp'))
+          if not srcs and pathlib.Path('icon-500-source.webp').exists():
+              srcs = ['icon-500-source.webp']
+          assert srcs, 'sorgente 500 a linea non trovata'
+          src = srcs[0]
+          for old in glob.glob('media-generation-quiz-patente-500-nuova*.webp'):
+              pathlib.Path(old).unlink()
+              print('rimossa icona precedente', old)
+          im = Image.open(src).convert('RGBA')
+          print('sorgente', src, im.size)
+          bg = Image.new('RGBA', im.size, (255,255,255,255))
+          bg.alpha_composite(im)
+          im = bg.convert('RGB')
+          gray = ImageOps.grayscale(im)
+          mask = gray.point(lambda p: 255 if p < 245 else 0)
+          box = mask.getbbox()
+          print('contenuto', box)
+          if box:
+              m = int(0.035 * max(im.size))
+              box = (max(0, box[0]-m), max(0, box[1]-m), min(im.width, box[2]+m), min(im.height, box[3]+m))
+              im = im.crop(box)
+          side = max(im.size)
+          sq = Image.new('RGB', (side, side), (255,255,255))
+          sq.paste(im, ((side-im.width)//2, (side-im.height)//2))
+          for name, size in [('icon-512.png',512),('icon-192.png',192),('icon-180.png',180),('apple-touch-icon.png',180)]:
+              sq.resize((size,size), Image.LANCZOS).save(name, optimize=True)
+          mk = Image.new('RGB', (512,512), (255,255,255))
+          mk.paste(sq.resize((410,410), Image.LANCZOS), (51,51))
+          mk.save('icon-maskable-512.png', optimize=True)
+          sq.resize((256,256), Image.LANCZOS).save('icon.ico', sizes=[(16,16),(24,24),(32,32),(48,48),(64,64),(128,128),(256,256)])
+          shutil.copyfile('icon.ico', 'favicon.ico')
+          b64 = base64.b64encode(pathlib.Path('icon-512.png').read_bytes()).decode()
+          pathlib.Path('icon.svg').write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"><rect width="512" height="512" fill="#ffffff"/><image href="data:image/png;base64,' + b64 + '" width="512" height="512"/></svg>', encoding='utf-8')
+          if src != 'icon-500-source.webp':
+              shutil.move(src, 'icon-500-source.webp')
+          VER = '500linea-1812'
+          for name in ('index.html', 'xp/index.html'):
+              p = pathlib.Path(name)
+              s = p.read_text(encoding='utf-8')
+              s, n = re.subn(r'(?<![\w-])(\.\./)?icon\.svg(?:\?v=[^"\']*)?', lambda mo: (mo.group(1) or '') + 'icon-512.png?v=' + VER, s)
+              s, n2 = re.subn(r'(?<![\w-])app\.webmanifest(?:\?v=[^"\']*)?', 'app.webmanifest?v=' + VER, s)
+              print(name, 'icone', n, 'manifest', n2)
+              assert n >= 1, name
+              p.write_text(s, encoding='utf-8')
+          man = json.load(open('app.webmanifest', encoding='utf-8'))
+          man['start_url'] = './?v=' + VER
+          man['icons'] = [
+              {'src': 'icon-192.png?v=' + VER, 'sizes': '192x192', 'type': 'image/png', 'purpose': 'any'},
+              {'src': 'icon-512.png?v=' + VER, 'sizes': '512x512', 'type': 'image/png', 'purpose': 'any'},
+              {'src': 'icon-maskable-512.png?v=' + VER, 'sizes': '512x512', 'type': 'image/png', 'purpose': 'maskable'},
+          ]
+          with open('app.webmanifest', 'w', encoding='utf-8') as f:
+              json.dump(man, f, ensure_ascii=False, indent=2)
+              f.write('\n')
+          p = pathlib.Path('tools/build_offline.py')
+          s = p.read_text(encoding='utf-8')
+          s = s.replace("path = ROOT / 'icon.svg'", "path = ROOT / 'icon-512.png'")
+          s = s.replace('data:image/svg+xml;base64,', 'data:image/png;base64,')
+          s = s.replace(r'icon\.svg', r'icon-512\.png')
+          p.write_text(s, encoding='utf-8')
+          print('build_offline icon-512', 'icon-512.png' in s)
+          p = pathlib.Path('.github/workflows/build-setup.yml')
+          s = p.read_text(encoding='utf-8')
+          s = s.replace("s=s.replace('500nuova2-1812','500vera-1812')", "s=s.replace('500vera-1812','500linea-1812')")
+          s = s.replace('rsvg-convert -w 512 -h 512 icon.svg -o setup-files/icon.png', 'cp icon-512.png setup-files/icon.png')
+          s = s.replace('cp setup-files/icon.png setup-files/icon.ico', 'cp icon.ico setup-files/icon.ico')
+          s = s.replace('cp icon.svg icon.png icon.ico "$PKG/"', 'cp icon.svg icon-512.png icon-192.png icon-180.png icon-maskable-512.png apple-touch-icon.png favicon.ico setup-files/icon.png setup-files/icon.ico "$PKG/"')
+          p.write_text(s, encoding='utf-8')
+          print('build-setup ok', 'cp icon-512.png setup-files/icon.png' in s, 'cp icon.ico setup-files/icon.ico' in s)
+          print('fatto')
+          PY
+      - name: Commit icona
+        run: |
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add -A
+          git diff --cached --stat
+          if git diff --cached --quiet; then echo nessuna modifica; exit 0; fi
+          git commit -m 'icona 500 linea verde profilo laterale: cellulare splash Setup 1812c'
+          git push
