@@ -32,7 +32,7 @@ jobs:
           set -e
           PKG=dist/QuizPatente5.0-Portatili
           mkdir -p "$PKG/img" setup-files
-          cp xp/index.html "$PKG/AVVIA-QUIZ-PATENTE.html"
+          cp xp/index.html "$PKG/AVVIA-QuizPatente.html"
           cp -R img/. "$PKG/img/"
           python3 tools/build_offline.py
           python3 tools/verify_package.py "$PKG"
@@ -50,7 +50,7 @@ jobs:
           Set shell = CreateObject("WScript.Shell")
           Set fso = CreateObject("Scripting.FileSystemObject")
           base = fso.GetParentFolderName(WScript.ScriptFullName)
-          appFile = base & "\AVVIA-QUIZ-PATENTE.html"
+          appFile = base & "\AVVIA-QuizPatente.html"
           url = "file:///" & Replace(Replace(Replace(appFile, "\", "/"), " ", "%20"), "#", "%23")
           candidates = Array( _
             shell.ExpandEnvironmentStrings("%ProgramFiles%\Google\Chrome\Application\chrome.exe"), _
