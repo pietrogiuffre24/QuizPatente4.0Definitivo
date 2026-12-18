@@ -1,0 +1,156 @@
+name: Build setup Windows offline
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Strumenti setup e icona
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y nsis librsvg2-bin p7zip-full
+          python3 -m pip install --quiet pillow
+      - name: Versione icona 500 vera
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          for name in ('index.html','xp/index.html','app.webmanifest'):
+              p=pathlib.Path(name); s=p.read_text(encoding='utf-8')
+              s=s.replace('500nuova2-1812','500vera-1812')
+              p.write_text(s,encoding='utf-8')
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html xp/index.html app.webmanifest
+          git diff --cached --quiet || git commit -m "icona 500 vera: versione cache setup cellulare 1812"
+          git push
+      - name: Pacchetto app offline completo
+        run: |
+          set -e
+          PKG=dist/QuizPatente5.0-Portatili
+          mkdir -p "$PKG/img" setup-files
+          cp xp/index.html "$PKG/AVVIA-QUIZ-PATENTE.html"
+          cp -R img/. "$PKG/img/"
+          python3 tools/build_offline.py
+          python3 tools/verify_package.py "$PKG"
+          rsvg-convert -w 512 -h 512 icon.svg -o setup-files/icon.png
+          python3 - <<'PY'
+          from PIL import Image
+          im=Image.open('setup-files/icon.png').convert('RGBA')
+          im.save('setup-files/icon.ico', sizes=[(16,16),(24,24),(32,32),(48,48),(64,64),(128,128),(256,256)])
+          print('icon.ico creato', im.size)
+          PY
+          cp icon.svg setup-files/icon.png setup-files/icon.ico "$PKG/"
+          cat > "$PKG/AvviaQuizPatente.vbs" <<'VBS'
+          Option Explicit
+          Dim shell, fso, base, appFile, url, candidates, i, exe, cmd
+          Set shell = CreateObject("WScript.Shell")
+          Set fso = CreateObject("Scripting.FileSystemObject")
+          base = fso.GetParentFolderName(WScript.ScriptFullName)
+          appFile = base & "\AVVIA-QUIZ-PATENTE.html"
+          url = "file:///" & Replace(Replace(Replace(appFile, "\", "/"), " ", "%20"), "#", "%23")
+          candidates = Array( _
+            shell.ExpandEnvironmentStrings("%ProgramFiles%\Google\Chrome\Application\chrome.exe"), _
+            shell.ExpandEnvironmentStrings("%ProgramFiles(x86)%\Google\Chrome\Application\chrome.exe"), _
+            shell.ExpandEnvironmentStrings("%LocalAppData%\Google\Chrome\Application\chrome.exe"), _
+            shell.ExpandEnvironmentStrings("%ProgramFiles%\Mozilla Firefox\firefox.exe"), _
+            shell.ExpandEnvironmentStrings("%ProgramFiles(x86)%\Mozilla Firefox\firefox.exe"), _
+            shell.ExpandEnvironmentStrings("%ProgramFiles%\Microsoft\Edge\Application\msedge.exe"), _
+            shell.ExpandEnvironmentStrings("%ProgramFiles(x86)%\Microsoft\Edge\Application\msedge.exe"))
+          exe = ""
+          For i = 0 To UBound(candidates)
+            If exe = "" And fso.FileExists(candidates(i)) Then exe = candidates(i)
+          Next
+          If exe = "" Then
+            MsgBox "Quiz Patente 5.0 e installato, ma su questo computer non ho trovato Chrome, Firefox o Edge." & vbCrLf & "Serve uno di questi browser gia presente sul portatile. Internet Explorer non viene usato.", vbExclamation, "Quiz Patente 5.0"
+            WScript.Quit 1
+          End If
+          If InStr(LCase(exe), "firefox") > 0 Then
+            cmd = Chr(34) & exe & Chr(34) & " " & Chr(34) & url & Chr(34)
+          Else
+            cmd = Chr(34) & exe & Chr(34) & " --app=" & Chr(34) & url & Chr(34) & " --start-maximized"
+          End If
+          shell.Run cmd, 1, False
+          VBS
+          cat > "$PKG/LEGGIMI-INSTALLA.txt" <<'TXT'
+          QUIZ PATENTE 5.0 - INSTALLAZIONE OFFLINE
+          1. Scarica una volta QuizPatente5.0-Setup.exe (con internet o chiavetta USB).
+          2. Sul portatile, anche senza internet: doppio clic sul Setup.
+          3. Premi Installa e poi Fine.
+          4. Sul Desktop compare l'icona verde 500 Quiz Patente 5.0: doppio clic per aprire.
+          5. Scegli Utente 1, 2 o 3. Domande, figure e spiegazioni sono gia nel computer.
+          Serve Chrome, Firefox o Edge gia presente sul portatile. Internet Explorer non viene usato.
+          TXT
+          echo '--- riferimenti esterni nel pacchetto ---'
+          grep -RInE 'https?://' "$PKG" --include='*.html' --include='*.js' | grep -v 'www.w3.org' || echo 'NESSUNO'
+          find "$PKG" -type f | wc -l
+          du -sh "$PKG"
+      - name: Crea QuizPatente5.0-Setup.exe
+        run: |
+          set -e
+          cat > setup-files/setup.nsi <<'NSI'
+          Unicode True
+          !include "MUI2.nsh"
+          Name "Quiz Patente 5.0"
+          OutFile "../QuizPatente5.0-Setup.exe"
+          InstallDir "$APPDATA\QuizPatente5.0"
+          RequestExecutionLevel user
+          SetCompressor /SOLID lzma
+          !define MUI_ICON "icon.ico"
+          !define MUI_UNICON "icon.ico"
+          !define MUI_WELCOMEPAGE_TITLE "Quiz Patente 5.0"
+          !define MUI_WELCOMEPAGE_TEXT "Premi Installa. L'app viene installata tutta in questo computer e funziona senza internet. Sul Desktop comparira l'icona verde 500 Quiz Patente 5.0."
+          !define MUI_FINISHPAGE_RUN "$WINDIR\System32\wscript.exe"
+          !define MUI_FINISHPAGE_RUN_PARAMETERS '"$INSTDIR\AvviaQuizPatente.vbs"'
+          !define MUI_FINISHPAGE_RUN_TEXT "Apri subito Quiz Patente 5.0"
+          !insertmacro MUI_PAGE_WELCOME
+          !insertmacro MUI_PAGE_INSTFILES
+          !insertmacro MUI_PAGE_FINISH
+          !insertmacro MUI_UNPAGE_CONFIRM
+          !insertmacro MUI_UNPAGE_INSTFILES
+          !insertmacro MUI_LANGUAGE "Italian"
+          Section "Installa" SEC01
+            SetOutPath "$INSTDIR"
+            File /r "../dist/QuizPatente5.0-Portatili/*.*"
+            WriteUninstaller "$INSTDIR\Disinstalla.exe"
+            CreateShortCut "$DESKTOP\Quiz Patente 5.0.lnk" "$WINDIR\System32\wscript.exe" '"$INSTDIR\AvviaQuizPatente.vbs"' "$INSTDIR\icon.ico" 0
+            CreateDirectory "$SMPROGRAMS\Quiz Patente 5.0"
+            CreateShortCut "$SMPROGRAMS\Quiz Patente 5.0\Quiz Patente 5.0.lnk" "$WINDIR\System32\wscript.exe" '"$INSTDIR\AvviaQuizPatente.vbs"' "$INSTDIR\icon.ico" 0
+            CreateShortCut "$SMPROGRAMS\Quiz Patente 5.0\Disinstalla.lnk" "$INSTDIR\Disinstalla.exe" "" "$INSTDIR\icon.ico" 0
+            WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\QuizPatente5.0" "DisplayName" "Quiz Patente 5.0"
+            WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\QuizPatente5.0" "UninstallString" '"$INSTDIR\Disinstalla.exe"'
+            WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\QuizPatente5.0" "DisplayIcon" "$INSTDIR\icon.ico"
+          SectionEnd
+          Section "Uninstall"
+            Delete "$DESKTOP\Quiz Patente 5.0.lnk"
+            Delete "$SMPROGRAMS\Quiz Patente 5.0\Quiz Patente 5.0.lnk"
+            Delete "$SMPROGRAMS\Quiz Patente 5.0\Disinstalla.lnk"
+            RMDir "$SMPROGRAMS\Quiz Patente 5.0"
+            RMDir /r "$INSTDIR"
+            DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\QuizPatente5.0"
+          SectionEnd
+          NSI
+          cd setup-files && makensis setup.nsi && cd ..
+          file QuizPatente5.0-Setup.exe
+          ls -lh QuizPatente5.0-Setup.exe
+          sha256sum QuizPatente5.0-Setup.exe
+          7z l QuizPatente5.0-Setup.exe | tail -30
+          cd dist && zip -qr ../QuizPatente5.0-Portatili.zip QuizPatente5.0-Portatili && cd ..
+          ls -lh QuizPatente5.0-Portatili.zip
+      - name: Pubblica setup scaricabile
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > release-notes.md <<'MD'
+          ## Setup Windows offline (consigliato per portatili senza internet)
+          1. Scarica **QuizPatente5.0-Setup.exe** una volta.
+          2. Sul portatile, anche senza internet: doppio clic sul Setup.
+          3. Premi **Installa**, poi **Fine**.
+          4. Sul Desktop compare l'icona verde 500 **Quiz Patente 5.0**: doppio clic per aprire, scegli Utente 1/2/3.
+          Domande, figure e spiegazioni sono gia nel computer. Serve Chrome, Firefox o Edge gia presente; Internet Explorer non viene usato.
+          MD
+          gh release upload offline-portatili QuizPatente5.0-Setup.exe QuizPatente5.0-Portatili.zip --clobber
+          gh release edit offline-portatili --notes-file release-notes.md
