@@ -76,6 +76,9 @@ jobs:
           End If
           shell.Run cmd, 1, False
           VBS
+          printf '@echo off
+start "" wscript.exe "%%~dp0AvviaQuizPatente.vbs"
+' > "$PKG/AvviaQuizPatente.bat"
           cat > "$PKG/LEGGIMI-INSTALLA.txt" <<'TXT'
           QUIZ PATENTE 5.0 - INSTALLAZIONE OFFLINE
           1. Scarica una volta QuizPatente5.0-Setup.exe (con internet o chiavetta USB).
@@ -104,14 +107,11 @@ jobs:
           !define MUI_UNICON "icon.ico"
           !define MUI_WELCOMEPAGE_TITLE "Quiz Patente 5.0"
           !define MUI_WELCOMEPAGE_TEXT "Premi Installa. L'app viene installata tutta in questo computer e funziona senza internet. Sul Desktop comparira l'icona verde 500 Quiz Patente 5.0."
-          !define MUI_FINISHPAGE_RUN_FUNCTION LaunchQuiz
+          !define MUI_FINISHPAGE_RUN "$INSTDIR\AvviaQuizPatente.bat"
           ; avvio tramite funzione LaunchQuiz
           !define MUI_FINISHPAGE_RUN_TEXT "Apri subito Quiz Patente 5.0"
           !insertmacro MUI_PAGE_WELCOME
           !insertmacro MUI_PAGE_INSTFILES
-          Function LaunchQuiz
-          Exec '"$WINDIR\System32\wscript.exe" "$INSTDIR\AvviaQuizPatente.vbs"'
-          FunctionEnd
           !insertmacro MUI_PAGE_FINISH
           !insertmacro MUI_UNPAGE_CONFIRM
           !insertmacro MUI_UNPAGE_INSTFILES
