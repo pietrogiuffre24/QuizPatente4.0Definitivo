@@ -1,17 +1,29 @@
 {
   "name": "Quiz Patente 5.0",
   "short_name": "Quiz Patente 5.0",
-  "start_url": "./?v=5-1812",
+  "start_url": "./?v=500foto-1812",
   "scope": "./",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#008C45",
   "icons": [
     {
-      "src": "icon.svg?v=500vera-1812",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "src": "icon-192.png?v=500foto-1812",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png?v=500foto-1812",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png?v=500foto-1812",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
