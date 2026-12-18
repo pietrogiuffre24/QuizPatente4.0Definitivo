@@ -1,4 +1,4 @@
-name: icona-500-linea-1812c
+name: icona-500-foto-1812c
 on:
   workflow_dispatch:
   push:
@@ -11,20 +11,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Converti solo la 500 a linea in PNG ICO e aggiorna riferimenti icona
+      - name: Converti solo la 500 foto Pietro in PNG ICO e aggiorna riferimenti icona
         run: |
           python3 -m pip install --quiet Pillow
           python3 - <<'PY'
           import pathlib, re, json, base64, glob, shutil
           from PIL import Image, ImageOps
-          srcs = sorted(glob.glob('media-generation-quiz-patente-500-linea*.webp'))
-          if not srcs and pathlib.Path('icon-500-source.webp').exists():
-              srcs = ['icon-500-source.webp']
-          assert srcs, 'sorgente 500 a linea non trovata'
+          srcs = sorted(glob.glob('media-generation-quiz-patente-500-foto*.png'))
+          if not srcs and pathlib.Path('icon-500-source.png').exists():
+              srcs = ['icon-500-source.png']
+          assert srcs, 'sorgente 500 foto non trovata'
           src = srcs[0]
-          for old in glob.glob('media-generation-quiz-patente-500-nuova*.webp'):
-              pathlib.Path(old).unlink()
-              print('rimossa icona precedente', old)
+          for pat in ('media-generation-quiz-patente-500-nuova*.webp', 'media-generation-quiz-patente-500-linea*.webp', 'icon-500-source.webp'):
+              for old in glob.glob(pat):
+                  pathlib.Path(old).unlink()
+                  print('rimossa icona precedente', old)
           im = Image.open(src).convert('RGBA')
           print('sorgente', src, im.size)
           bg = Image.new('RGBA', im.size, (255,255,255,255))
@@ -50,13 +51,13 @@ jobs:
           shutil.copyfile('icon.ico', 'favicon.ico')
           b64 = base64.b64encode(pathlib.Path('icon-512.png').read_bytes()).decode()
           pathlib.Path('icon.svg').write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"><rect width="512" height="512" fill="#ffffff"/><image href="data:image/png;base64,' + b64 + '" width="512" height="512"/></svg>', encoding='utf-8')
-          if src != 'icon-500-source.webp':
-              shutil.move(src, 'icon-500-source.webp')
-          VER = '500linea-1812'
+          if src != 'icon-500-source.png':
+              shutil.move(src, 'icon-500-source.png')
+          VER = '500foto-1812'
           for name in ('index.html', 'xp/index.html'):
               p = pathlib.Path(name)
               s = p.read_text(encoding='utf-8')
-              s, n = re.subn(r'(?<![\w-])(\.\./)?icon\.svg(?:\?v=[^"\']*)?', lambda mo: (mo.group(1) or '') + 'icon-512.png?v=' + VER, s)
+              s, n = re.subn(r'(?<![\w-])(\.\./)?icon(?:\.svg|-512\.png)(?:\?v=[^"\']*)?', lambda mo: (mo.group(1) or '') + 'icon-512.png?v=' + VER, s)
               s, n2 = re.subn(r'(?<![\w-])app\.webmanifest(?:\?v=[^"\']*)?', 'app.webmanifest?v=' + VER, s)
               print(name, 'icone', n, 'manifest', n2)
               assert n >= 1, name
@@ -80,7 +81,7 @@ jobs:
           print('build_offline icon-512', 'icon-512.png' in s)
           p = pathlib.Path('.github/workflows/build-setup.yml')
           s = p.read_text(encoding='utf-8')
-          s = s.replace("s=s.replace('500nuova2-1812','500vera-1812')", "s=s.replace('500vera-1812','500linea-1812')")
+          s = re.sub(r'500(?:nuova2|vera|linea)-1812', '500foto-1812', s)
           s = s.replace('rsvg-convert -w 512 -h 512 icon.svg -o setup-files/icon.png', 'cp icon-512.png setup-files/icon.png')
           s = s.replace('cp setup-files/icon.png setup-files/icon.ico', 'cp icon.ico setup-files/icon.ico')
           s = s.replace('cp icon.svg icon.png icon.ico "$PKG/"', 'cp icon.svg icon-512.png icon-192.png icon-180.png icon-maskable-512.png apple-touch-icon.png favicon.ico setup-files/icon.png setup-files/icon.ico "$PKG/"')
@@ -95,5 +96,5 @@ jobs:
           git add -A
           git diff --cached --stat
           if git diff --cached --quiet; then echo nessuna modifica; exit 0; fi
-          git commit -m 'icona 500 linea verde profilo laterale: cellulare splash Setup 1812c'
+          git commit -m 'icona 500 foto Pietro linea verde: cellulare splash Setup 1812c'
           git push
