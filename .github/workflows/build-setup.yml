@@ -19,7 +19,7 @@ jobs:
           import pathlib
           for name in ('index.html','xp/index.html','app.webmanifest'):
               p=pathlib.Path(name); s=p.read_text(encoding='utf-8')
-              s=s.replace('500nuova2-1812','500vera-1812')
+              s=s.replace('500vera-1812','500foto-1812')
               p.write_text(s,encoding='utf-8')
           PY
           git config user.name "github-actions[bot]"
@@ -36,14 +36,14 @@ jobs:
           cp -R img/. "$PKG/img/"
           python3 tools/build_offline.py
           python3 tools/verify_package.py "$PKG"
-          rsvg-convert -w 512 -h 512 icon.svg -o setup-files/icon.png
+          cp icon-512.png setup-files/icon.png
           python3 - <<'PY'
           from PIL import Image
           im=Image.open('setup-files/icon.png').convert('RGBA')
           im.save('setup-files/icon.ico', sizes=[(16,16),(24,24),(32,32),(48,48),(64,64),(128,128),(256,256)])
           print('icon.ico creato', im.size)
           PY
-          cp icon.svg setup-files/icon.png setup-files/icon.ico "$PKG/"
+          cp icon.svg icon-512.png icon-192.png icon-180.png icon-maskable-512.png apple-touch-icon.png favicon.ico setup-files/icon.png setup-files/icon.ico "$PKG/"
           cat > "$PKG/AvviaQuizPatente.vbs" <<'VBS'
           Option Explicit
           Dim shell, fso, base, appFile, url, candidates, i, exe, cmd
