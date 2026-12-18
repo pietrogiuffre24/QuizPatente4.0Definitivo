@@ -1,0 +1,50 @@
+name: Fix simulazione esame 1812c
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rafforza griglia numeri esame
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          reps = [
+           ('.qp-exam-root{', 'body.qp-exam-on .qp-exam-root.qp-exam-root{'),
+           ('.qp-exam-root>*{', 'body.qp-exam-on .qp-exam-root>*{'),
+           ('.qp-exam-head{', 'body.qp-exam-on .qp-exam-head.qp-exam-head{'),
+           ('.qp-exam-scheda{', 'body.qp-exam-on .qp-exam-scheda.qp-exam-scheda{'),
+           ('.qp-exam-ranges{', 'body.qp-exam-on .qp-exam-ranges.qp-exam-ranges{'),
+           ('.qp-exam-ranges button{', 'body.qp-exam-on .qp-exam-ranges button{'),
+           ('.qp-exam-nums{', 'body.qp-exam-on .qp-exam-nums.qp-exam-nums{'),
+           ('.qp-exam-nums button{', 'body.qp-exam-on .qp-exam-nums button{'),
+           ('.qp-exam-card{', 'body.qp-exam-on .qp-exam-card.qp-exam-card{'),
+           ('.qp-exam-imgwrap{', 'body.qp-exam-on .qp-exam-imgwrap.qp-exam-imgwrap{align-self:flex-start!important;'),
+           ('img.qp-exam-img{', 'body.qp-exam-on img.qp-exam-img.qp-exam-img{'),
+           ('.qp-exam-answers{', 'body.qp-exam-on .qp-exam-answers.qp-exam-answers{'),
+           ('.qp-exam-answers button{', 'body.qp-exam-on .qp-exam-answers button{'),
+           ('.qp-exam-answers3{', 'body.qp-exam-on .qp-exam-answers3.qp-exam-answers3{'),
+           ('.qp-exam-answers-mc{', 'body.qp-exam-on .qp-exam-answers-mc.qp-exam-answers-mc{'),
+           ('.qp-exam-nav{', 'body.qp-exam-on .qp-exam-nav.qp-exam-nav{'),
+           ('max-height:min(300px,32vh)', 'max-height:min(260px,28vh)'),
+           ('qp-exam-1812b', 'qp-exam-1812c'),
+          ]
+          for name in ('index.html', 'xp/index.html'):
+              p = pathlib.Path(name)
+              s = p.read_text(encoding='utf-8')
+              assert 'qp-exam-1812' in s, name
+              for a, b in reps:
+                  s = s.replace(a, b)
+              p.write_text(s, encoding='utf-8')
+              print(name, 'aggiornato')
+          PY
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html xp/index.html
+          git diff --cached --quiet || git commit -m "simulazione esame: griglia numeri 10 colonne 1812c"
+          git push
